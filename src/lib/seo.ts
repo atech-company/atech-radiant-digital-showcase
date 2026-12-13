@@ -1,7 +1,7 @@
 export const SITE_URL = "https://atechleb.com";
 export const SITE_NAME = "A TECH";
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/logo.png`;
-export const COMPANY_EMAIL = "hello@atechleb.com";
+export const COMPANY_EMAIL = "atech@atechleb.com";
 export const COMPANY_PHONE = "+96176349746";
 
 export type SeoMeta = {
@@ -20,15 +20,15 @@ export function absoluteUrl(path = "/"): string {
 }
 
 export function buildTitle(pageTitle?: string, siteName: string = SITE_NAME): string {
-  if (!pageTitle) return `${siteName} | Technology Company & Software Development`;
+  if (!pageTitle) return `${siteName} | Websites, Apps & Custom Software in Lebanon`;
   return `${pageTitle} | ${siteName}`;
 }
 
 export const PAGE_SEO: Record<string, SeoMeta> = {
   home: {
-    title: "Technology Company & Software Development",
+    title: "Websites, Apps & Custom Software in Lebanon",
     description:
-      "A TECH is a technology company delivering custom software development, web development, AI solutions, ERP & POS systems, mobile apps, and digital transformation for modern businesses.",
+      "A TECH designs and builds websites, mobile apps, ERP and POS systems, and custom business software for companies in Lebanon and worldwide.",
     path: "/",
     keywords: [
       "technology company",
@@ -49,6 +49,18 @@ export const PAGE_SEO: Record<string, SeoMeta> = {
     description:
       "Explore A TECH services: web development, AI solutions, custom software, ERP, POS, mobile apps, SaaS, UI/UX, API integration, and IT consulting.",
     path: "/services",
+  },
+  software: {
+    title: "Custom Software Development",
+    description:
+      "Custom software, business platforms, ERP and POS systems, mobile apps, dashboards, APIs, and workflow automation designed by A TECH.",
+    path: "/software",
+  },
+  industries: {
+    title: "Digital Solutions by Industry",
+    description:
+      "Explore how A TECH approaches software and digital products for retail, professional services, hospitality, logistics, healthcare operations, and education.",
+    path: "/industries",
   },
   projects: {
     title: "Our Projects",

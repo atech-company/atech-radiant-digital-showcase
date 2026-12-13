@@ -19,8 +19,9 @@ const Contact = () => {
     Object.assign(acc, section.payload ?? {});
     return acc;
   }, {});
-  const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ?? 'http://127.0.0.1:8000';
-  const WHATSAPP_NUMBER = '76349746';
+  const configuredApi = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '');
+  const API_BASE_URL = configuredApi || (typeof window !== 'undefined' && /(^|\.)atechleb\.com$/.test(window.location.hostname) ? 'https://admin.atechleb.com' : '');
+  const WHATSAPP_NUMBER = '96176349746';
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -44,6 +45,12 @@ const Contact = () => {
     setIsSubmitting(true);
 
     try {
+      if (!API_BASE_URL) {
+        const summary = encodeURIComponent(`Hello A TECH, I am ${formData.name} from ${formData.company || 'my company'}. ${formData.message}`);
+        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${summary}`, '_blank', 'noopener,noreferrer');
+        toast({ title: 'Opening WhatsApp', description: 'Your project summary is ready to send.' });
+        return;
+      }
       const response = await fetch(`${API_BASE_URL}/api/v1/contact`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -101,16 +108,16 @@ const Contact = () => {
     {
       icon: MessageCircle,
       title: "WhatsApp",
-      value: "76349746",
+      value: "+961 76 349 746",
       description: "Quick chat on WhatsApp",
-      action: "https://wa.me/76349746"
+      action: "https://wa.me/96176349746"
     },
     {
       icon: MapPin,
       title: "Visit Us",
-      value: "Beiruth, LB",
-      description: "Schedule an appointment",
-      action: "#"
+      value: "Beirut, Lebanon",
+      description: "Meetings by appointment",
+      action: "/contact"
     }
   ];
 
@@ -328,7 +335,7 @@ const Contact = () => {
                   <ul className="space-y-3">
                     <li className="flex items-start gap-3">
                       <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>
-                      <span className="text-muted-foreground">Expert team with 8+ years experience</span>
+                      <span className="text-muted-foreground">Direct collaboration from discovery through launch</span>
                     </li>
                     <li className="flex items-start gap-3">
                       <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>
@@ -336,7 +343,7 @@ const Contact = () => {
                     </li>
                     <li className="flex items-start gap-3">
                       <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>
-                      <span className="text-muted-foreground">24-hour response time guarantee</span>
+                      <span className="text-muted-foreground">Clear scope, milestones, and progress reviews</span>
                     </li>
                     <li className="flex items-start gap-3">
                       <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>

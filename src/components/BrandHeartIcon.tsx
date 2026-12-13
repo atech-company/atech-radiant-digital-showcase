@@ -18,8 +18,8 @@ const BrandHeartIcon = ({ className }: BrandHeartIconProps) => {
     >
       <defs>
         <linearGradient id={gradientId} x1="4" y1="16" x2="28" y2="16" gradientUnits="userSpaceOnUse">
-          <stop stopColor="hsl(215 100% 60%)" />
-          <stop offset="1" stopColor="hsl(260 80% 65%)" />
+          <stop stopColor="hsl(216 100% 68%)" />
+          <stop offset="1" stopColor="hsl(18 92% 68%)" />
         </linearGradient>
       </defs>
       <path

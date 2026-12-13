@@ -13,7 +13,7 @@ type SiteLogoProps = {
 
 const SiteLogo = ({
   className,
-  textClassName = 'text-2xl font-bold gradient-text',
+  textClassName = 'text-2xl font-semibold text-foreground',
   iconClassName = 'h-8 w-8 object-contain',
   logoClassName = 'h-8 w-auto object-contain',
   showText = true,

@@ -8,6 +8,36 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { MessageCircle, Clock, DollarSign, Palette, Code, Smartphone } from 'lucide-react';
 import { usePageContent } from '@/hooks/use-content';
 
+const fallbackCategories = [
+  {
+    title: 'Starting a project',
+    icon: 'MessageCircle',
+    faqs: [
+      { question: 'How do we start?', answer: 'Tell us what you want to improve, who will use it, and any timing or operational constraints. We will help clarify the most useful first step before proposing a build.' },
+      { question: 'Do I need a complete specification?', answer: 'No. A clear business problem is enough to begin. Discovery and scoping are part of the process when the requirements still need to be shaped.' },
+      { question: 'Can A TECH improve an existing system?', answer: 'Yes. We can review an existing website or application, identify the highest-impact improvements, and plan a careful modernization rather than starting over automatically.' },
+    ],
+  },
+  {
+    title: 'Delivery & collaboration',
+    icon: 'Clock',
+    faqs: [
+      { question: 'How long does a project take?', answer: 'Timing depends on scope, integrations, content, and decision speed. After discovery, we provide a staged plan with clear milestones instead of a vague final deadline.' },
+      { question: 'How will we follow progress?', answer: 'Work is shared in practical stages with regular demonstrations, feedback points, and clear decisions so you can see the product taking shape.' },
+      { question: 'Do you work with companies outside Lebanon?', answer: 'Yes. A TECH is based in Beirut and can collaborate remotely with teams worldwide.' },
+    ],
+  },
+  {
+    title: 'Technology & support',
+    icon: 'Code',
+    faqs: [
+      { question: 'Do you provide support after launch?', answer: 'Yes. Support can include monitoring, maintenance, small improvements, security updates, and planning for the next product stage.' },
+      { question: 'Can you integrate with our current tools?', answer: 'Often, yes. We assess the available APIs, data quality, security requirements, and operational risks before recommending the integration approach.' },
+      { question: 'Who owns the finished product?', answer: 'Ownership, access, hosting, and handover expectations are made clear in the project agreement before development begins.' },
+    ],
+  },
+];
+
 const FAQs = () => {
   const { data: cmsPage } = usePageContent('faqs');
   const merged = (cmsPage?.sections ?? []).reduce<Record<string, unknown>>((acc, section) => {
@@ -27,7 +57,8 @@ const FAQs = () => {
     return [];
   };
 
-  const faqCategories = parseArray<any>(merged.faqCategories).map((category) => ({
+  const configuredCategories = parseArray<any>(merged.faqCategories);
+  const faqCategories = (configuredCategories.length ? configuredCategories : fallbackCategories).map((category) => ({
     ...category,
     icon:
       category.icon === 'Clock' ? Clock :
@@ -70,10 +101,10 @@ const FAQs = () => {
           <div className="container mx-auto px-4 relative z-10">
             <div className="text-center max-w-4xl mx-auto">
               <h1 className="text-4xl md:text-6xl font-bold mb-6 animate-fade-in-up">
-                {String(merged.heroTitle ?? '')} <span className="gradient-text">{String(merged.heroAccent ?? '')}</span>
+                {String(merged.heroTitle ?? 'Questions before')} <span className="gradient-text">{String(merged.heroAccent ?? 'we begin?')}</span>
               </h1>
               <p className="text-xl text-muted-foreground animate-fade-in-up">
-                {String(merged.heroDescription ?? '')}
+                {String(merged.heroDescription ?? 'Clear answers about planning, building, launching, and supporting your digital product.')}
               </p>
             </div>
           </div>
@@ -130,7 +161,7 @@ const FAQs = () => {
                   Contact Us
                 </a>
                 <a
-                  href="mailto:hello@atech.com"
+                  href="mailto:atech@atechleb.com"
                   className="inline-flex items-center justify-center px-8 py-3 rounded-xl border border-border bg-card/50 backdrop-blur-sm hover:bg-card smooth-transition"
                 >
                   Send Email

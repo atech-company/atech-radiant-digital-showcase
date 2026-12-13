@@ -1,126 +1,96 @@
-import { useState, useMemo } from 'react';
-import { Card } from '@/components/ui/card';
+import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { 
-  Code, 
-  Smartphone, 
-  Palette, 
-  Settings, 
-  ArrowRight,
-  CheckCircle 
-} from 'lucide-react';
+import { Code2, Layers3, Palette, Smartphone } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useHomeContent } from '@/hooks/use-content';
+import { cn } from '@/lib/utils';
 
 const iconMap = {
-  Code,
+  Code: Code2,
   Smartphone,
   Palette,
-  Settings,
+  Settings: Layers3,
 };
 
 type IconName = keyof typeof iconMap;
 
 const ServicesSection = () => {
   const { data } = useHomeContent();
-
   const services = useMemo(() => data?.services ?? [], [data]);
-
   const [activeService, setActiveService] = useState(0);
+
   if (services.length === 0) return null;
 
+  const active = services[Math.min(activeService, services.length - 1)];
+  const ActiveIcon = iconMap[(active.icon ?? 'Code') as IconName] ?? Code2;
+
   return (
-    <section className="py-20 bg-gradient-to-br from-background via-card/50 to-background">
-      <div className="container mx-auto px-4">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">
-            <span className="gradient-text">Services</span>
-          </h2>
+    <section className="section-rule bg-white/[0.015] py-24 md:py-32">
+      <div className="site-container">
+        <div className="mb-14 flex flex-col justify-between gap-7 md:flex-row md:items-end">
+          <div>
+            <p className="eyebrow mb-5">What we build</p>
+            <h2 className="section-title max-w-3xl">Technology that earns its place in your business.</h2>
+          </div>
+          <p className="max-w-md text-lg leading-8 text-muted-foreground">
+            From a focused website to an operational platform, every engagement is shaped around a real need.
+          </p>
         </div>
 
-        {/* Services Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-          {services.map((service, index) => {
-            const IconComponent = iconMap[(service.icon ?? 'Code') as IconName] ?? Code;
-            return (
-              <Card
-                key={index}
-                className={`
-                p-6 cursor-pointer transition-all duration-300 hover-scale
-                ${activeService === index 
-                  ? 'border-primary/50 glow-effect' 
-                  : 'border-border hover:border-primary/30'
-                }
-              `}
-                onClick={() => setActiveService(index)}
-              >
-                <div className={`w-16 h-16 mx-auto mb-4 rounded-xl bg-gradient-to-br from-${service.colorFrom} to-${service.colorTo} flex items-center justify-center`}>
-                  <IconComponent className={`h-8 w-8`} />
-                </div>
-                <h3 className="text-xl font-bold text-center mb-3">{service.title}</h3>
-                <p className="text-muted-foreground text-center text-sm">
-                  {service.description}
-                </p>
-              </Card>
-            );
-          })}
-        </div>
+        <div className="grid overflow-hidden rounded-[1.75rem] border border-white/10 bg-card/60 lg:grid-cols-[0.88fr_1.12fr]">
+          <div className="divide-y divide-white/10 border-b border-white/10 lg:border-b-0 lg:border-r">
+            {services.map((service, index) => {
+              const ServiceIcon = iconMap[(service.icon ?? 'Code') as IconName] ?? Code2;
+              const isActive = activeService === index;
+              return (
+                <button
+                  key={service.title}
+                  type="button"
+                  onClick={() => setActiveService(index)}
+                  className={cn(
+                    'flex w-full items-center gap-4 px-5 py-6 text-left transition-colors md:px-7',
+                    isActive ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-white/[0.04] hover:text-foreground'
+                  )}
+                  aria-pressed={isActive}
+                >
+                  <span className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border', isActive ? 'border-background/15 bg-background/10' : 'border-white/10 bg-white/[0.04]')}>
+                    <ServiceIcon className="h-5 w-5" />
+                  </span>
+                  <span>
+                    <span className="block text-lg font-semibold">{service.title}</span>
+                    <span className={cn('mt-1 hidden text-sm sm:block', isActive ? 'text-primary-foreground/70' : 'text-muted-foreground')}>
+                      {service.description}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-        {/* Active Service Details */}
-        <Card className="p-8 bg-gradient-to-r from-card to-card/50 border-primary/20">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-            <div>
-              <div className="flex items-center mb-6">
-                {(() => {
-                  const active = services[activeService];
-                  const IconComponent = iconMap[(active.icon ?? 'Code') as IconName] ?? Code;
-                  return (
-                    <>
-                      <div className={`w-20 h-20 rounded-xl bg-gradient-to-br from-${active.colorFrom} to-${active.colorTo} flex items-center justify-center mr-4`}>
-                        <IconComponent className={`h-10 w-10 opacity-90`} />
-                      </div>
-                      <div>
-                        <h3 className="text-3xl font-bold gradient-text">
-                          {active.title}
-                        </h3>
-                        <p className="text-muted-foreground">
-                          {active.description}
-                        </p>
-                      </div>
-                    </>
-                  );
-                })()}
+          <div className="relative min-h-[470px] overflow-hidden p-7 md:p-12">
+            <div className="absolute right-0 top-0 h-52 w-52 rounded-full bg-primary/10 blur-3xl" aria-hidden="true" />
+            <div className="relative">
+              <div className="mb-10 flex h-16 w-16 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-primary">
+                <ActiveIcon className="h-8 w-8" />
               </div>
-              
-              <ul className="space-y-3 mb-6">
-                {services[activeService].features.map((feature, index) => (
-                  <li key={index} className="flex items-center">
-                    <CheckCircle className="h-5 w-5 text-primary mr-3" />
-                    <span className="text-muted-foreground">{feature}</span>
-                  </li>
-                ))}
-              </ul>
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-secondary">Selected service</p>
+              <h3 className="mt-4 text-4xl font-semibold md:text-5xl">{active.title}</h3>
+              <p className="mt-5 max-w-xl text-lg leading-8 text-muted-foreground">{active.description}</p>
 
-              <Button 
-                className="bg-gradient-to-r from-primary to-secondary hover:opacity-90 group"
-                asChild
-              >
-                <a href="/services">
-                  Learn More
-                  <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                </a>
+              <div className="mt-9 flex flex-wrap gap-2.5">
+                {active.features.map((feature) => (
+                  <span key={feature} className="rounded-full border border-white/10 bg-white/[0.035] px-4 py-2 text-sm text-foreground/85">
+                    {feature}
+                  </span>
+                ))}
+              </div>
+
+              <Button asChild className="mt-10 rounded-full px-7">
+                <Link to="/services">Explore all services</Link>
               </Button>
             </div>
-
-            <div className="relative">
-              <div className="w-full h-64 bg-gradient-to-br from-primary/10 to-secondary/10 rounded-xl flex items-center justify-center">
-                {(() => {
-                  const IconComponent = iconMap[(services[activeService].icon ?? 'Code') as IconName] ?? Code;
-                  return <IconComponent className={`h-24 w-24 opacity-50`} />;
-                })()}
-              </div>
-            </div>
           </div>
-        </Card>
+        </div>
       </div>
     </section>
   );

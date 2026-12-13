@@ -1,100 +1,52 @@
 import { Button } from '@/components/ui/button';
-import { ArrowRight, MessageCircle, Phone, Mail } from 'lucide-react';
+import { Mail, MessageCircle, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useHomeContent } from '@/hooks/use-content';
 
 const ContactCTA = () => {
   const { data: home } = useHomeContent();
-  const phone = String((home as any)?.contactPhone ?? '76349746');
-  const email = String((home as any)?.contactEmail ?? 'hello@example.com');
-  const whatsapp = String((home as any)?.contactWhatsapp ?? '76349746');
+  const phone = String((home as Record<string, unknown>)?.contactPhone ?? '+961 76 349 746');
+  const email = String((home as Record<string, unknown>)?.contactEmail ?? 'atech@atechleb.com');
+  const whatsapp = String((home as Record<string, unknown>)?.contactWhatsapp ?? '96176349746').replace(/[^0-9]/g, '');
 
   return (
-    <section className="py-20 relative overflow-hidden">
-      {/* Background Effects */}
-      <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-secondary/10 to-accent/10" />
-      <div className="absolute top-10 left-10 w-32 h-32 rounded-full bg-primary/20 animate-float" />
-      <div className="absolute bottom-10 right-10 w-24 h-24 rounded-full bg-secondary/20 animate-float delay-1000" />
-
-      <div className="container mx-auto px-4 relative z-10">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl md:text-5xl font-bold mb-6">
-            {String((home as any)?.contactCtaTitleLine1 ?? 'Ready to Start Your')}
-            <br />
-            <span className="gradient-text">{String((home as any)?.contactCtaTitleLine2 ?? 'Digital Journey?')}</span>
-          </h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
-            {String((home as any)?.contactCtaDescription ?? '')}
-          </p>
-        </div>
-
-        {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16">
-          <Button 
-            size="lg" 
-            className="bg-gradient-to-r from-primary to-secondary hover:opacity-90 glow-effect group px-8 py-4 text-lg"
-            asChild
-          >
-            <Link to="/contact">
-              <MessageCircle className="mr-3 h-6 w-6" />
-              {String((home as any)?.contactCtaPrimaryLabel ?? 'Get a Free Consultation')}
-              <ArrowRight className="ml-3 h-5 w-5 group-hover:translate-x-1 transition-transform" />
-            </Link>
-          </Button>
-          <Button 
-            size="lg" 
-            variant="outline" 
-            className="border-primary text-primary hover:bg-primary hover:text-primary-foreground px-8 py-4 text-lg"
-            asChild
-          >
-            <Link to="/projects">{String((home as any)?.contactCtaSecondaryLabel ?? 'View Our Portfolio')}</Link>
-          </Button>
-        </div>
-
-        {/* Contact Options */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-          <div className="text-center p-6 rounded-xl bg-card/50 border border-border hover:border-primary/50 transition-colors">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center">
-              <Phone className="h-8 w-8 text-primary" />
+    <section className="section-rule py-24 md:py-32">
+      <div className="site-container">
+        <div className="relative overflow-hidden rounded-[2rem] bg-primary px-6 py-12 text-primary-foreground md:px-12 md:py-16 lg:px-16">
+          <div className="absolute inset-0 soft-grid opacity-20" aria-hidden="true" />
+          <div className="relative grid gap-12 lg:grid-cols-[1fr_0.82fr] lg:items-end">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.16em] opacity-65">Have something in mind?</p>
+              <h2 className="mt-5 max-w-3xl text-4xl font-semibold leading-[1.02] md:text-6xl">
+                Let’s make the next version of your business work better.
+              </h2>
+              <p className="mt-6 max-w-2xl text-lg leading-8 opacity-75">
+                Tell us what you are trying to improve. We will help you clarify the right approach and the most useful first step.
+              </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Button asChild size="lg" className="h-12 rounded-full bg-background px-7 text-foreground hover:bg-background/90">
+                  <Link to="/contact">Start a conversation</Link>
+                </Button>
+                <Button asChild size="lg" variant="outline" className="h-12 rounded-full border-background/20 bg-transparent px-7 text-primary-foreground hover:bg-background/10 hover:text-primary-foreground">
+                  <Link to="/services">See our services</Link>
+                </Button>
+              </div>
             </div>
-            <h3 className="text-lg font-semibold mb-2">Call Us</h3>
-            <p className="text-muted-foreground mb-3">Let's talk about your project</p>
-            <a 
-              href={`tel:${phone}`} 
-              className="text-primary hover:underline font-medium"
-            >
-              {phone}
-            </a>
-          </div>
 
-          <div className="text-center p-6 rounded-xl bg-card/50 border border-border hover:border-primary/50 transition-colors">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-gradient-to-br from-secondary/20 to-secondary/10 flex items-center justify-center">
-              <Mail className="h-8 w-8 text-secondary" />
+            <div className="grid gap-3">
+              <a href={`mailto:${email}`} className="flex items-center gap-4 rounded-2xl border border-background/15 bg-background/10 p-4 transition-colors hover:bg-background/15">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-background text-foreground"><Mail className="h-5 w-5" /></span>
+                <span><span className="block text-sm opacity-65">Email</span><span className="font-semibold">{email}</span></span>
+              </a>
+              <a href={`tel:${phone.replace(/[^+0-9]/g, '')}`} className="flex items-center gap-4 rounded-2xl border border-background/15 bg-background/10 p-4 transition-colors hover:bg-background/15">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-background text-foreground"><Phone className="h-5 w-5" /></span>
+                <span><span className="block text-sm opacity-65">Call</span><span className="font-semibold">{phone}</span></span>
+              </a>
+              <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 rounded-2xl border border-background/15 bg-background/10 p-4 transition-colors hover:bg-background/15">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-background text-foreground"><MessageCircle className="h-5 w-5" /></span>
+                <span><span className="block text-sm opacity-65">WhatsApp</span><span className="font-semibold">Chat with A TECH</span></span>
+              </a>
             </div>
-            <h3 className="text-lg font-semibold mb-2">Email Us</h3>
-            <p className="text-muted-foreground mb-3">Send us your requirements</p>
-            <a 
-              href={`mailto:${email}`} 
-              className="text-primary hover:underline font-medium"
-            >
-              {email}
-            </a>
-          </div>
-
-          <div className="text-center p-6 rounded-xl bg-card/50 border border-border hover:border-primary/50 transition-colors">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-gradient-to-br from-accent/20 to-accent/10 flex items-center justify-center">
-              <MessageCircle className="h-8 w-8 text-accent" />
-            </div>
-            <h3 className="text-lg font-semibold mb-2">WhatsApp</h3>
-            <p className="text-muted-foreground mb-3">Quick chat and support</p>
-            <a 
-              href={`https://wa.me/${whatsapp}`} 
-              className="text-primary hover:underline font-medium"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Chat with us
-            </a>
           </div>
         </div>
       </div>

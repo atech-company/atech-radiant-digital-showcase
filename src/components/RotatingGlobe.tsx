@@ -1,0 +1,292 @@
+import { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+
+type WindowWithIdle = Window & {
+  requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+  cancelIdleCallback?: (id: number) => void;
+};
+
+const RotatingGlobe = () => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const host = hostRef.current;
+    if (!canvas || !host) return;
+
+    const browserWindow = window as WindowWithIdle;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let disposed = false;
+    let initialized = false;
+    let visible = true;
+    let animationFrame = 0;
+    let idleTask = 0;
+    let cleanupThree: (() => void) | undefined;
+
+    const initialize = () => {
+      if (initialized || disposed) return;
+      initialized = true;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+      camera.position.z = 3.15;
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: window.innerWidth > 640,
+        powerPreference: 'high-performance',
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+      const globe = new THREE.Group();
+      globe.rotation.x = -0.12;
+      globe.rotation.y = -0.75;
+      scene.add(globe);
+
+      const sphereGeometry = new THREE.SphereGeometry(1, 42, 42);
+      const sphereMaterial = new THREE.MeshBasicMaterial({
+        color: 0x0a1830,
+        transparent: true,
+        opacity: 0.78,
+      });
+      globe.add(new THREE.Mesh(sphereGeometry, sphereMaterial));
+
+      const wireMaterial = new THREE.MeshBasicMaterial({
+        color: 0x78a9ff,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.045,
+      });
+      globe.add(new THREE.Mesh(sphereGeometry, wireMaterial));
+
+      const atmosphereGeometry = new THREE.SphereGeometry(1.045, 36, 36);
+      const atmosphereMaterial = new THREE.MeshBasicMaterial({
+        color: 0x4f8de8,
+        side: THREE.BackSide,
+        transparent: true,
+        opacity: 0.12,
+      });
+      globe.add(new THREE.Mesh(atmosphereGeometry, atmosphereMaterial));
+
+      const toVector = (latitude: number, longitude: number, radius = 1.012) => {
+        const phi = (90 - latitude) * (Math.PI / 180);
+        const theta = (longitude + 180) * (Math.PI / 180);
+        return new THREE.Vector3(
+          -radius * Math.sin(phi) * Math.cos(theta),
+          radius * Math.cos(phi),
+          radius * Math.sin(phi) * Math.sin(theta)
+        );
+      };
+
+      const inEllipse = (lon: number, lat: number, cx: number, cy: number, rx: number, ry: number, rotation = 0) => {
+        const radians = rotation * Math.PI / 180;
+        const x = lon - cx;
+        const y = lat - cy;
+        const rotatedX = x * Math.cos(radians) + y * Math.sin(radians);
+        const rotatedY = -x * Math.sin(radians) + y * Math.cos(radians);
+        return (rotatedX * rotatedX) / (rx * rx) + (rotatedY * rotatedY) / (ry * ry) <= 1;
+      };
+
+      const isLand = (lat: number, lon: number) =>
+        inEllipse(lon, lat, -104, 46, 43, 25, -10) ||
+        inEllipse(lon, lat, -88, 18, 13, 22, 18) ||
+        inEllipse(lon, lat, -61, -17, 20, 36, -8) ||
+        inEllipse(lon, lat, -42, 73, 17, 11, 8) ||
+        inEllipse(lon, lat, 12, 50, 27, 15, -6) ||
+        inEllipse(lon, lat, 20, 5, 25, 35, 2) ||
+        inEllipse(lon, lat, 80, 44, 57, 27, 3) ||
+        inEllipse(lon, lat, 78, 19, 13, 18, -18) ||
+        inEllipse(lon, lat, 117, 4, 24, 15, 8) ||
+        inEllipse(lon, lat, 135, -25, 20, 13, 8);
+
+      const landPositions: number[] = [];
+      const samples = window.innerWidth < 640 ? 1250 : 2600;
+      const golden = Math.PI * (3 - Math.sqrt(5));
+      for (let index = 0; index < samples; index += 1) {
+        const y = 1 - (index / (samples - 1)) * 2;
+        const radius = Math.sqrt(1 - y * y);
+        const theta = golden * index;
+        const x = Math.cos(theta) * radius;
+        const z = Math.sin(theta) * radius;
+        const lat = Math.asin(y) * 180 / Math.PI;
+        const lon = Math.atan2(z, -x) * 180 / Math.PI;
+        if (!isLand(lat, lon)) continue;
+        landPositions.push(x * 1.018, y * 1.018, z * 1.018);
+      }
+
+      const landGeometry = new THREE.BufferGeometry();
+      landGeometry.setAttribute('position', new THREE.Float32BufferAttribute(landPositions, 3));
+      const landMaterial = new THREE.PointsMaterial({
+        color: 0x6fa5ff,
+        size: window.innerWidth < 640 ? 0.025 : 0.019,
+        transparent: true,
+        opacity: 0.92,
+        sizeAttenuation: true,
+      });
+      globe.add(new THREE.Points(landGeometry, landMaterial));
+
+      const gridMaterial = new THREE.LineBasicMaterial({
+        color: 0x6fa5ff,
+        transparent: true,
+        opacity: 0.1,
+      });
+
+      [-60, -30, 0, 30, 60].forEach((latitude) => {
+        const points = Array.from({ length: 97 }, (_, index) => toVector(latitude, -180 + index * 3.75, 1.006));
+        globe.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), gridMaterial));
+      });
+
+      for (let longitude = -150; longitude <= 180; longitude += 30) {
+        const points = Array.from({ length: 49 }, (_, index) => toVector(-90 + index * 3.75, longitude, 1.006));
+        globe.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), gridMaterial));
+      }
+
+      const beirut: [number, number] = [33.8938, 35.5018];
+      const destinations: Array<[number, number]> = [
+        [25.2048, 55.2708],
+        [51.5072, -0.1276],
+        [43.6532, -79.3832],
+        [-33.8688, 151.2093],
+      ];
+
+      const arcMaterials: InstanceType<typeof THREE.LineBasicMaterial>[] = [];
+      destinations.forEach((destination, index) => {
+        const start = toVector(beirut[0], beirut[1], 1.03);
+        const end = toVector(destination[0], destination[1], 1.03);
+        const middle = start.clone().add(end).multiplyScalar(0.5).normalize().multiplyScalar(1.28);
+        const curve = new THREE.QuadraticBezierCurve3(start, middle, end);
+        const geometry = new THREE.BufferGeometry().setFromPoints(curve.getPoints(42));
+        const material = new THREE.LineBasicMaterial({
+          color: index % 2 === 0 ? 0x6fa5ff : 0xff7b57,
+          transparent: true,
+          opacity: 0.65,
+        });
+        arcMaterials.push(material);
+        globe.add(new THREE.Line(geometry, material));
+      });
+
+      const markerGeometry = new THREE.SphereGeometry(0.025, 10, 10);
+      const markerMaterial = new THREE.MeshBasicMaterial({ color: 0xff7b57 });
+      const beirutMarker = new THREE.Mesh(markerGeometry, markerMaterial);
+      beirutMarker.position.copy(toVector(beirut[0], beirut[1], 1.035));
+      globe.add(beirutMarker);
+
+      const pointMaterial = new THREE.MeshBasicMaterial({ color: 0x74e0ba });
+      destinations.forEach(([lat, lon]) => {
+        const marker = new THREE.Mesh(markerGeometry, pointMaterial);
+        marker.scale.setScalar(0.62);
+        marker.position.copy(toVector(lat, lon, 1.03));
+        globe.add(marker);
+      });
+
+      let dragging = false;
+      let previousX = 0;
+      let targetRotation = globe.rotation.y;
+      let currentRotation = globe.rotation.y;
+      let lastTime = performance.now();
+
+      const resize = () => {
+        const rect = host.getBoundingClientRect();
+        const size = Math.max(rect.width, 280);
+        renderer.setSize(size, size, false);
+        camera.aspect = 1;
+        camera.updateProjectionMatrix();
+      };
+      resize();
+
+      const resizeObserver = new ResizeObserver(resize);
+      resizeObserver.observe(host);
+
+      const onPointerDown = (event: PointerEvent) => {
+        dragging = true;
+        previousX = event.clientX;
+        canvas.setPointerCapture(event.pointerId);
+      };
+      const onPointerMove = (event: PointerEvent) => {
+        if (!dragging) return;
+        targetRotation += (event.clientX - previousX) * 0.006;
+        previousX = event.clientX;
+      };
+      const onPointerUp = (event: PointerEvent) => {
+        dragging = false;
+        if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+      };
+      canvas.addEventListener('pointerdown', onPointerDown);
+      canvas.addEventListener('pointermove', onPointerMove);
+      canvas.addEventListener('pointerup', onPointerUp);
+      canvas.addEventListener('pointercancel', onPointerUp);
+
+      const render = (time: number) => {
+        if (disposed) return;
+        const delta = Math.min((time - lastTime) / 1000, 0.05);
+        lastTime = time;
+
+        if (visible && document.visibilityState === 'visible') {
+          if (!dragging && !reducedMotion) targetRotation += delta * 0.14;
+          currentRotation += (targetRotation - currentRotation) * 0.08;
+          globe.rotation.y = currentRotation;
+          beirutMarker.scale.setScalar(1 + Math.sin(time * 0.003) * 0.18);
+          renderer.render(scene, camera);
+        }
+        animationFrame = window.requestAnimationFrame(render);
+      };
+      animationFrame = window.requestAnimationFrame(render);
+      setReady(true);
+
+      cleanupThree = () => {
+        resizeObserver.disconnect();
+        canvas.removeEventListener('pointerdown', onPointerDown);
+        canvas.removeEventListener('pointermove', onPointerMove);
+        canvas.removeEventListener('pointerup', onPointerUp);
+        canvas.removeEventListener('pointercancel', onPointerUp);
+        window.cancelAnimationFrame(animationFrame);
+        globe.traverse((object) => {
+          if ('geometry' in object) (object.geometry as { dispose: () => void }).dispose();
+        });
+        [sphereMaterial, wireMaterial, atmosphereMaterial, landMaterial, gridMaterial, markerMaterial, pointMaterial, ...arcMaterials].forEach((material) => material.dispose());
+        renderer.dispose();
+      };
+    };
+
+    const intersectionObserver = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (entry.isIntersecting && !initialized) {
+        if (browserWindow.requestIdleCallback) {
+          idleTask = browserWindow.requestIdleCallback(() => void initialize(), { timeout: 800 });
+        } else {
+          idleTask = window.setTimeout(() => void initialize(), 0);
+        }
+      }
+    }, { rootMargin: '180px' });
+    intersectionObserver.observe(host);
+
+    return () => {
+      disposed = true;
+      intersectionObserver.disconnect();
+      if (browserWindow.cancelIdleCallback && idleTask) browserWindow.cancelIdleCallback(idleTask);
+      else if (idleTask) window.clearTimeout(idleTask);
+      cleanupThree?.();
+    };
+  }, []);
+
+  return (
+    <div ref={hostRef} className="relative aspect-square w-full" aria-label="Interactive Three.js Earth showing A TECH in Beirut and worldwide delivery">
+      <div className="absolute inset-[10%] rounded-full border border-primary/15 bg-primary/[0.035] shadow-[0_0_100px_hsl(216_100%_68%/0.12)]" aria-hidden="true" />
+      <div className={`absolute inset-[14%] rounded-full bg-[radial-gradient(circle_at_35%_30%,hsl(216_100%_68%/0.16),hsl(222_47%_7%/0.15)_55%,transparent_72%)] transition-opacity duration-500 ${ready ? 'opacity-0' : 'opacity-100'}`} aria-hidden="true" />
+      <canvas ref={canvasRef} className="relative h-full w-full cursor-grab touch-none active:cursor-grabbing" />
+      <div className="pointer-events-none absolute left-[10%] top-[22%] rounded-full border border-secondary/30 bg-background/85 px-3 py-2 text-xs font-semibold text-secondary shadow-xl backdrop-blur">
+        Beirut · A TECH
+      </div>
+      <div className="pointer-events-none absolute bottom-[16%] right-[4%] max-w-[180px] rounded-2xl border border-white/10 bg-card/85 p-3 shadow-xl backdrop-blur">
+        <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground">Remote delivery</p>
+        <p className="mt-1 text-sm font-semibold text-foreground">Collaborating worldwide</p>
+      </div>
+    </div>
+  );
+};
+
+export default RotatingGlobe;

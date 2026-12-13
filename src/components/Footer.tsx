@@ -1,91 +1,90 @@
 import { Link } from 'react-router-dom';
-import { Github, Twitter, Linkedin, Instagram, Mail, Phone, MapPin } from 'lucide-react';
-import { SERVICE_PAGES } from '@/data/seo-services';
+import { Mail, MapPin, Phone } from 'lucide-react';
 import SiteLogo from '@/components/SiteLogo';
 
 const Footer = () => {
+  const companyLinks = [
+    { label: 'About', href: '/about' },
+    { label: 'Work', href: '/projects' },
+    { label: 'Industries', href: '/industries' },
+    { label: 'Insights', href: '/blog' },
+    { label: 'FAQs', href: '/faqs' },
+  ];
+
+  const serviceLinks = [
+    { label: 'Web development', href: '/services/web-development' },
+    { label: 'Custom software', href: '/services/custom-software-development' },
+    { label: 'Mobile applications', href: '/services/mobile-app-development' },
+    { label: 'ERP systems', href: '/services/erp-systems' },
+    { label: 'AI and automation', href: '/services/ai-solutions' },
+  ];
+
   return (
-    <footer className="bg-card border-t border-border">
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div className="space-y-4">
-            <SiteLogo />
-            <p className="text-muted-foreground">
-              Technology company specializing in software development, web development,
-              AI solutions, ERP & POS systems, and digital transformation.
+    <footer className="section-rule bg-[#090f1a]">
+      <div className="site-container py-14 md:py-20">
+        <div className="grid gap-12 lg:grid-cols-[1.3fr_0.65fr_0.8fr_1fr]">
+          <div>
+            <SiteLogo textClassName="text-2xl font-semibold text-foreground" />
+            <p className="mt-5 max-w-sm leading-7 text-muted-foreground">
+              Websites, applications, and custom systems designed around how your business works.
             </p>
-            <div className="flex space-x-4">
-              <a href="#" aria-label="A TECH on GitHub" className="text-muted-foreground hover:text-primary transition-colors hover-glow">
-                <Github className="h-5 w-5" />
-              </a>
-              <a href="#" aria-label="A TECH on Twitter" className="text-muted-foreground hover:text-primary transition-colors hover-glow">
-                <Twitter className="h-5 w-5" />
-              </a>
-              <a href="#" aria-label="A TECH on LinkedIn" className="text-muted-foreground hover:text-primary transition-colors hover-glow">
-                <Linkedin className="h-5 w-5" />
-              </a>
-              <a href="#" aria-label="A TECH on Instagram" className="text-muted-foreground hover:text-primary transition-colors hover-glow">
-                <Instagram className="h-5 w-5" />
-              </a>
-            </div>
+            <ButtonLink />
           </div>
 
-          <div className="space-y-4">
-            <h4 className="text-lg font-semibold text-foreground">Quick Links</h4>
-            <ul className="space-y-2">
-              <li><Link to="/" className="text-muted-foreground hover:text-primary transition-colors">Home</Link></li>
-              <li><Link to="/about" className="text-muted-foreground hover:text-primary transition-colors">About Us</Link></li>
-              <li><Link to="/projects" className="text-muted-foreground hover:text-primary transition-colors">Projects</Link></li>
-              <li><Link to="/blog" className="text-muted-foreground hover:text-primary transition-colors">Blog</Link></li>
-              <li><Link to="/faqs" className="text-muted-foreground hover:text-primary transition-colors">FAQs</Link></li>
-              <li><Link to="/contact" className="text-muted-foreground hover:text-primary transition-colors">Contact</Link></li>
-            </ul>
-          </div>
-
-          <div className="space-y-4">
-            <h4 className="text-lg font-semibold text-foreground">Services</h4>
-            <ul className="space-y-2">
-              {SERVICE_PAGES.slice(0, 6).map((service) => (
-                <li key={service.slug}>
-                  <Link to={`/services/${service.slug}`} className="text-muted-foreground hover:text-primary transition-colors">
-                    {service.title}
-                  </Link>
-                </li>
+          <div>
+            <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-foreground">Company</h2>
+            <ul className="mt-5 space-y-3">
+              {companyLinks.map((link) => (
+                <li key={link.href}><Link to={link.href} className="text-muted-foreground transition-colors hover:text-foreground">{link.label}</Link></li>
               ))}
-              <li>
-                <Link to="/services" className="text-primary hover:underline">View all services</Link>
-              </li>
             </ul>
           </div>
 
-          <div className="space-y-4">
-            <h4 className="text-lg font-semibold text-foreground">Contact</h4>
-            <div className="space-y-3">
-              <div className="flex items-center space-x-3">
-                <Mail className="h-4 w-4 text-primary" aria-hidden="true" />
-                <a href="mailto:atech@atechleb.com" className="text-muted-foreground hover:text-primary">atech@atechleb.com</a>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Phone className="h-4 w-4 text-primary" aria-hidden="true" />
-                <a href="tel:+96176349746" className="text-muted-foreground hover:text-primary">+961 (76) 349-746</a>
-              </div>
-              <div className="flex items-center space-x-3">
-                <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
-                <span className="text-muted-foreground">Beirut, Lebanon</span>
-              </div>
+          <div>
+            <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-foreground">Services</h2>
+            <ul className="mt-5 space-y-3">
+              <li><Link to="/software" className="text-muted-foreground transition-colors hover:text-foreground">Custom software</Link></li>
+              {serviceLinks.map((link) => (
+                <li key={link.href}><Link to={link.href} className="text-muted-foreground transition-colors hover:text-foreground">{link.label}</Link></li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-foreground">Contact</h2>
+            <div className="mt-5 space-y-4 text-muted-foreground">
+              <a href="mailto:atech@atechleb.com" className="flex items-start gap-3 transition-colors hover:text-foreground">
+                <Mail className="mt-1 h-4 w-4 shrink-0 text-primary" />
+                <span>atech@atechleb.com</span>
+              </a>
+              <a href="tel:+96176349746" className="flex items-start gap-3 transition-colors hover:text-foreground">
+                <Phone className="mt-1 h-4 w-4 shrink-0 text-primary" />
+                <span>+961 76 349 746</span>
+              </a>
+              <p className="flex items-start gap-3">
+                <MapPin className="mt-1 h-4 w-4 shrink-0 text-primary" />
+                <span>Beirut, Lebanon<br />Working worldwide</span>
+              </p>
             </div>
           </div>
         </div>
 
-        <div className="border-t border-border mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
-          <p className="text-muted-foreground text-sm">© {new Date().getFullYear()} A TECH. All rights reserved.</p>
-          <p className="text-muted-foreground text-sm mt-4 md:mt-0">
-            Built with care by <span className="text-primary">A TECH</span>
-          </p>
+        <div className="mt-14 flex flex-col gap-4 border-t border-white/10 pt-7 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} A TECH. All rights reserved.</p>
+          <div className="flex flex-wrap gap-5">
+            <Link to="/login" className="hover:text-foreground">Client login</Link>
+            <Link to="/contact" className="hover:text-foreground">Contact</Link>
+          </div>
         </div>
       </div>
     </footer>
   );
 };
+
+const ButtonLink = () => (
+  <Link to="/contact" className="mt-7 inline-flex rounded-full border border-white/15 px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-white/10">
+    Start a project
+  </Link>
+);
 
 export default Footer;

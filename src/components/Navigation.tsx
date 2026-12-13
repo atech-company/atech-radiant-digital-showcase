@@ -1,11 +1,24 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
-import { isAdmin } from '@/lib/auth';
 import SiteLogo from '@/components/SiteLogo';
+
+const routePreloads: Record<string, () => Promise<unknown>> = {
+  '/services': () => import('@/pages/Services'),
+  '/software': () => import('@/pages/Software'),
+  '/industries': () => import('@/pages/Industries'),
+  '/projects': () => import('@/pages/Projects'),
+  '/about': () => import('@/pages/About'),
+  '/blog': () => import('@/pages/Blog'),
+  '/contact': () => import('@/pages/Contact'),
+  '/login': () => import('@/pages/Login'),
+  '/dashboard': () => import('@/pages/Dashboard'),
+};
+
+const preloadRoute = (href: string) => routePreloads[href]?.();
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -15,21 +28,20 @@ const Navigation = () => {
   const { user, logout } = useAuth();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-
+    const handleScroll = () => setIsScrolled(window.scrollY > 16);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => setIsOpen(false), [location.pathname]);
+
   const navItems = [
-    { name: 'Home', href: '/' },
-    { name: 'About Us', href: '/about' },
-    { name: 'Projects', href: '/projects' },
     { name: 'Services', href: '/services' },
-    { name: 'Blog', href: '/blog' },
-    { name: 'FAQs', href: '/faqs' },
+    { name: 'Software', href: '/software' },
+    { name: 'Industries', href: '/industries' },
+    { name: 'Work', href: '/projects' },
+    { name: 'About', href: '/about' },
+    { name: 'Insights', href: '/blog' },
     { name: 'Contact', href: '/contact' },
   ];
 
@@ -40,137 +52,88 @@ const Navigation = () => {
 
   return (
     <nav
+      aria-label="Main navigation"
       className={cn(
-        'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
-        isScrolled
-          ? 'bg-card/90 backdrop-blur-xl border-b border-border card-shadow'
+        'fixed inset-x-0 top-0 z-50 transition-all duration-300',
+        isScrolled || isOpen
+          ? 'border-b border-white/10 bg-background/90 backdrop-blur-xl'
           : 'bg-transparent'
       )}
     >
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <Link to="/" className="flex items-center">
-            <SiteLogo />
+      <div className="site-container">
+        <div className="flex h-20 items-center justify-between">
+          <Link to="/" aria-label="A TECH home">
+            <SiteLogo textClassName="text-xl font-semibold tracking-[-0.03em] text-foreground" />
           </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
-            {navItems.map((item) => (
-              <Link
-                key={item.name}
-                to={item.href}
-                className={cn(
-                  'text-foreground hover:text-primary smooth-transition relative',
-                  location.pathname === item.href && 'text-primary'
-                )}
-              >
-                {item.name}
-                {location.pathname === item.href && (
-                  <div className="absolute -bottom-1 left-0 right-0 h-0.5 bg-primary"></div>
-                )}
-              </Link>
-            ))}
-            {user && (
-              <Link
-                to="/dashboard"
-                className={cn(
-                  'text-foreground hover:text-primary smooth-transition relative',
-                  location.pathname === '/dashboard' && 'text-primary'
-                )}
-              >
-                Dashboard
-              </Link>
-            )}
-          </div>
-
-          {/* Right controls */}
-          <div className="hidden md:flex items-center space-x-3">
-            {!user ? (
-              <>
-                <Button asChild variant="outline">
-                  <Link to="/login">Login</Link>
-                </Button>
-              </>
-            ) : (
-              <>
-                {isAdmin(user) && (
-                  <Button asChild variant="secondary">
-                    <a href="/cms-admin/index.html">Admin</a>
-                  </Button>
-                )}
-                <Button onClick={handleLogout} variant="outline">Logout</Button>
-              </>
-            )}
-            <Button
-              className="bg-gradient-to-r from-primary to-secondary hover:opacity-90 glow-effect"
-              asChild
-            >
-              <Link to="/contact">Get a Quote</Link>
-            </Button>
-          </div>
-
-          {/* Mobile menu button */}
-          <button
-            className="md:hidden text-foreground"
-            onClick={() => setIsOpen(!isOpen)}
-          >
-            {isOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
-
-        {/* Mobile Navigation */}
-        {isOpen && (
-          <div className="md:hidden absolute top-16 left-0 right-0 bg-card/95 backdrop-blur-xl border-b border-border card-shadow">
-            <div className="px-4 py-6 space-y-4">
-              {navItems.map((item) => (
+          <div className="hidden items-center gap-5 xl:flex">
+            {navItems.map((item) => {
+              const active = location.pathname === item.href || location.pathname.startsWith(`${item.href}/`);
+              return (
                 <Link
                   key={item.name}
                   to={item.href}
                   className={cn(
-                    'block text-foreground hover:text-primary smooth-transition',
-                    location.pathname === item.href && 'text-primary'
+                    'text-sm font-medium text-muted-foreground transition-colors hover:text-foreground',
+                    active && 'text-foreground'
                   )}
-                  onClick={() => setIsOpen(false)}
+                  onMouseEnter={() => void preloadRoute(item.href)}
+                  onFocus={() => void preloadRoute(item.href)}
+                >
+                  {item.name}
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="hidden items-center gap-3 xl:flex">
+            {user ? (
+              <>
+                <Button asChild variant="ghost" className="rounded-full text-muted-foreground hover:text-foreground">
+                  <Link to="/dashboard">Client dashboard</Link>
+                </Button>
+                <Button onClick={handleLogout} variant="ghost" className="rounded-full text-muted-foreground">Logout</Button>
+              </>
+            ) : (
+              <Button asChild variant="ghost" className="rounded-full text-muted-foreground hover:text-foreground">
+                <Link to="/login" onMouseEnter={() => void preloadRoute('/login')} onFocus={() => void preloadRoute('/login')}>Client login</Link>
+              </Button>
+            )}
+            <Button asChild className="rounded-full px-6 font-semibold">
+              <Link to="/contact" onMouseEnter={() => void preloadRoute('/contact')} onFocus={() => void preloadRoute('/contact')}>Start a project</Link>
+            </Button>
+          </div>
+
+          <button
+            type="button"
+            className="rounded-full border border-white/10 p-2.5 text-foreground xl:hidden"
+            onClick={() => setIsOpen((open) => !open)}
+            aria-expanded={isOpen}
+            aria-label={isOpen ? 'Close menu' : 'Open menu'}
+          >
+            {isOpen ? <X size={21} /> : <Menu size={21} />}
+          </button>
+        </div>
+
+        {isOpen && (
+          <div className="border-t border-white/10 py-5 xl:hidden">
+            <div className="grid gap-1">
+              {navItems.map((item) => (
+                <Link
+                  key={item.name}
+                  to={item.href}
+                  className="rounded-xl px-3 py-3 text-lg font-medium text-muted-foreground hover:bg-white/5 hover:text-foreground"
                 >
                   {item.name}
                 </Link>
               ))}
-              {user && (
-                <Link
-                  to="/dashboard"
-                  className={cn(
-                    'block text-foreground hover:text-primary smooth-transition',
-                    location.pathname === '/dashboard' && 'text-primary'
-                  )}
-                  onClick={() => setIsOpen(false)}
-                >
-                  Dashboard
-                </Link>
-              )}
-              {!user ? (
-                <div className="flex">
-                  <Button asChild variant="outline" className="flex-1">
-                    <Link to="/login" onClick={() => setIsOpen(false)}>Login</Link>
-                  </Button>
-                </div>
-              ) : (
-                <div className="flex gap-3">
-                  {isAdmin(user) && (
-                    <Button asChild variant="secondary" className="flex-1">
-                      <a href="/cms-admin/index.html" onClick={() => setIsOpen(false)}>Admin</a>
-                    </Button>
-                  )}
-                  <Button onClick={() => { handleLogout(); setIsOpen(false); }} variant="outline" className="flex-1">Logout</Button>
-                </div>
-              )}
-              <Button
-                className="w-full bg-gradient-to-r from-primary to-secondary hover:opacity-90 glow-effect"
-                asChild
-              >
-                <Link to="/contact" onClick={() => setIsOpen(false)}>
-                  Get a Quote
-                </Link>
+            </div>
+            <div className="mt-4 grid gap-3 border-t border-white/10 pt-5 sm:grid-cols-2">
+              <Button asChild variant="outline" className="rounded-full border-white/15 bg-transparent">
+                <Link to={user ? '/dashboard' : '/login'}>{user ? 'Client dashboard' : 'Client login'}</Link>
+              </Button>
+              <Button asChild className="rounded-full">
+                <Link to="/contact">Start a project</Link>
               </Button>
             </div>
           </div>

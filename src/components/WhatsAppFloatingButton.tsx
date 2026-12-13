@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-const WHATSAPP_NUMBER = "76349746";
+const WHATSAPP_NUMBER = "96176349746";
 
 const WhatsAppFloatingButton = () => {
   const [open, setOpen] = useState(false);
@@ -12,7 +12,7 @@ const WhatsAppFloatingButton = () => {
   }, [message]);
 
   return (
-    <div className="fixed bottom-5 left-5 z-50">
+    <div className="fixed bottom-5 right-24 z-50">
       {open ? (
         <div className="mb-3 w-[320px] max-w-[calc(100vw-2.5rem)] rounded-2xl border border-green-400/30 bg-background/95 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.45)] backdrop-blur-xl">
           <div className="flex items-center justify-between rounded-t-2xl bg-green-500/10 px-4 py-3">

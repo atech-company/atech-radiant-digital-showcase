@@ -38,10 +38,10 @@ const Index = () => {
       <Navigation />
       <main>
         <Hero />
+        <ProjectsSection />
+        <ServicesSection />
         <SeoHomeIntro />
         <AboutSection />
-        <ServicesSection />
-        <ProjectsSection />
         <TestimonialsSection />
         <ContactCTA />
       </main>

@@ -1,273 +1,131 @@
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import SeoHead from '@/components/SeoHead';
+import ContentPageHero from '@/components/ContentPageHero';
+import ContactCTA from '@/components/ContactCTA';
+import { lazy, Suspense } from 'react';
 import { PAGE_SEO } from '@/lib/seo';
 import { breadcrumbSchema, organizationSchema } from '@/lib/schema';
-import { Badge } from '@/components/ui/badge';
-import { usePageContent } from '@/hooks/use-content';
-import { 
-  Target, 
-  Eye, 
-  Heart, 
-  Users, 
-  Award, 
-  TrendingUp, 
-  Globe, 
-  Lightbulb,
-  Code,
-  Palette,
-  Smartphone,
-  Shield
-} from 'lucide-react';
+import { Check } from 'lucide-react';
 
-const About = () => {
-  const { data: cmsPage } = usePageContent('about');
-  const merged = (cmsPage?.sections ?? []).reduce<Record<string, unknown>>((acc, section) => {
-    Object.assign(acc, section.payload ?? {});
-    return acc;
-  }, {});
-  const parseArray = <T,>(value: unknown): T[] => {
-    if (Array.isArray(value)) return value as T[];
-    if (typeof value === 'string') {
-      try {
-        const parsed = JSON.parse(value);
-        return Array.isArray(parsed) ? (parsed as T[]) : [];
-      } catch {
-        return [];
-      }
-    }
-    return [];
-  };
+const RotatingGlobe = lazy(() => import('@/components/RotatingGlobe'));
 
-  const stats = parseArray<{ number: string; label: string; icon?: string }>(merged.stats).map((s) => ({
-    ...s,
-    icon:
-      s.icon === 'Users' ? Users :
-      s.icon === 'TrendingUp' ? TrendingUp :
-      s.icon === 'Shield' ? Shield :
-      Award,
-  }));
+const values = [
+  {
+    title: 'Understand before building',
+    text: 'The most important technical decision often happens before any code is written: choosing the right problem to solve.',
+  },
+  {
+    title: 'Keep the work visible',
+    text: 'Clear scope, regular demonstrations, and plain-language communication keep decisions close to the people responsible for the business.',
+  },
+  {
+    title: 'Design for real use',
+    text: 'An interface should make the next action clear, whether it is used by a first-time customer or an experienced operations team.',
+  },
+  {
+    title: 'Stay useful after launch',
+    text: 'Products need maintenance, learning, and improvement. We plan for the life of the system, not only the launch date.',
+  },
+];
 
-  const timeline = parseArray<{ year: string; title: string; description: string }>(merged.timeline);
+const approach = [
+  'Business goals and user needs come first',
+  'Design and engineering work as one team',
+  'Security and maintainability are built in',
+  'Progress is reviewed in practical stages',
+  'Support continues after the product goes live',
+];
 
-  const team = parseArray<{ name: string; role: string; speciality: string; icon?: string; description: string }>(merged.team).map((m) => ({
-    ...m,
-    icon:
-      m.icon === 'Palette' ? Palette :
-      m.icon === 'Smartphone' ? Smartphone :
-      m.icon === 'Target' ? Target :
-      Code,
-  }));
-
-  const values = parseArray<{ icon?: string; title: string; description: string }>(merged.values).map((v) => ({
-    ...v,
-    icon:
-      v.icon === 'Heart' ? Heart :
-      v.icon === 'Users' ? Users :
-      v.icon === 'Globe' ? Globe :
-      Lightbulb,
-  }));
-
-  return (
-    <div className="min-h-screen">
-      <SeoHead
-        {...PAGE_SEO.about}
-        jsonLd={[
-          organizationSchema(),
-          breadcrumbSchema([
-            { name: 'Home', path: '/' },
-            { name: 'About', path: '/about' },
-          ]),
-        ]}
+const About = () => (
+  <div className="min-h-screen">
+    <SeoHead
+      {...PAGE_SEO.about}
+      jsonLd={[
+        organizationSchema(),
+        breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }]),
+      ]}
+    />
+    <Navigation />
+    <main>
+      <ContentPageHero
+        eyebrow="About A TECH"
+        title="Technology should make work"
+        highlight="feel clearer."
+        description="A TECH is a Beirut-based digital company designing and building websites, applications, and custom business systems for organizations in Lebanon and worldwide."
       />
-      <Navigation />
-      <main className="pt-16">
-        {/* Hero Section */}
-        <section className="py-20 relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-secondary/5 to-accent/10"></div>
-          <div className="container mx-auto px-4 relative z-10">
-            <div className="text-center max-w-4xl mx-auto">
-              <h1 className="text-4xl md:text-6xl font-bold mb-6 animate-fade-in-up">
-                {String(merged.heroTitle ?? '')} <span className="gradient-text">{String(merged.heroAccent ?? '')}</span>
-              </h1>
-              <p className="text-xl text-muted-foreground animate-fade-in-up max-w-3xl mx-auto">
-                {String(merged.heroDescription ?? '')}
+
+      <section className="section-rule py-24 md:py-32">
+        <div className="site-container">
+          <div className="grid gap-14 lg:grid-cols-[0.92fr_1.08fr] lg:items-center">
+            <div>
+              <p className="eyebrow mb-5">Our point of view</p>
+              <h2 className="section-title">Useful technology starts with careful listening.</h2>
+              <p className="mt-7 text-xl leading-9 text-foreground/85">
+                Most businesses do not need more features. They need fewer gaps, clearer information, and software that fits the way people already think about the work.
+              </p>
+              <p className="mt-5 text-lg leading-8 text-muted-foreground">
+                We bring product thinking, interface design, and software engineering together so the result feels like one considered product—not a collection of disconnected decisions.
               </p>
             </div>
+            <div className="mx-auto w-full max-w-[590px]">
+              <Suspense fallback={<div className="aspect-square w-full rounded-full border border-primary/10 bg-primary/[0.035]" />}>
+                <RotatingGlobe />
+              </Suspense>
+            </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Stats Section */}
-        <section className="py-12">
-          <div className="container mx-auto px-4">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
-              {stats.map((stat, index) => (
-                <div key={index} className="text-center p-6 bg-card/50 backdrop-blur-sm border border-border rounded-2xl hover:bg-card/70 smooth-transition">
-                  <div className="inline-flex p-3 rounded-xl bg-gradient-to-r from-primary to-secondary glow-effect mb-4">
-                    <stat.icon className="h-6 w-6 text-background" />
-                  </div>
-                  <div className="text-3xl font-bold gradient-text">{stat.number}</div>
-                  <div className="text-muted-foreground">{stat.label}</div>
-                </div>
+      <section className="section-rule bg-white/[0.015] py-24 md:py-32">
+        <div className="site-container">
+          <div className="grid gap-12 lg:grid-cols-[0.75fr_1.25fr]">
+            <div>
+              <p className="eyebrow mb-5">What guides us</p>
+              <h2 className="section-title">Principles for better digital work.</h2>
+            </div>
+            <div className="divide-y divide-white/10 border-y border-white/10">
+              {values.map((value) => (
+                <article key={value.title} className="grid gap-3 py-8 md:grid-cols-[0.78fr_1.22fr] md:py-10">
+                  <h3 className="text-2xl font-semibold">{value.title}</h3>
+                  <p className="text-lg leading-8 text-muted-foreground">{value.text}</p>
+                </article>
               ))}
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Mission & Vision */}
-        <section className="py-20">
-          <div className="container mx-auto px-4">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
-              <div className="space-y-8">
-                <div className="flex items-center gap-4 mb-6">
-                  <div className="p-3 rounded-xl bg-gradient-to-r from-primary to-secondary glow-effect">
-                    <Target className="h-6 w-6 text-background" />
-                  </div>
-                  <h2 className="text-3xl font-bold gradient-text">{String(merged.missionTitle ?? '')}</h2>
-                </div>
-                <p className="text-lg text-muted-foreground leading-relaxed">
-                  {String(merged.missionText ?? '')}
-                </p>
-              </div>
-
-              <div className="space-y-8">
-                <div className="flex items-center gap-4 mb-6">
-                  <div className="p-3 rounded-xl bg-gradient-to-r from-primary to-secondary glow-effect">
-                    <Eye className="h-6 w-6 text-background" />
-                  </div>
-                  <h2 className="text-3xl font-bold gradient-text">{String(merged.visionTitle ?? '')}</h2>
-                </div>
-                <p className="text-lg text-muted-foreground leading-relaxed">
-                  {String(merged.visionText ?? '')}
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Timeline */}
-        <section className="py-20 bg-card/20 backdrop-blur-sm">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl font-bold mb-6">
-                {String(merged.timelineTitle ?? '')}
-              </h2>
-              <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-                {String(merged.timelineDescription ?? '')}
-              </p>
-            </div>
-
-            <div className="max-w-4xl mx-auto">
-              <div className="relative">
-                <div className="absolute left-1/2 transform -translate-x-px h-full w-0.5 bg-gradient-to-b from-primary to-secondary"></div>
-                
-                {timeline.map((item, index) => (
-                  <div key={index} className={`relative flex items-center ${index % 2 === 0 ? 'justify-start' : 'justify-end'} mb-12`}>
-                    <div className={`w-5/12 ${index % 2 === 0 ? 'pr-8 text-right' : 'pl-8 text-left'}`}>
-                      <div className="bg-card/50 backdrop-blur-sm border border-border rounded-2xl p-6 hover:bg-card/70 smooth-transition">
-                        <Badge variant="outline" className="border-primary/30 text-primary mb-3">
-                          {item.year}
-                        </Badge>
-                        <h3 className="text-xl font-semibold mb-3">{item.title}</h3>
-                        <p className="text-muted-foreground">{item.description}</p>
-                      </div>
-                    </div>
-                    
-                    <div className="absolute left-1/2 transform -translate-x-1/2 w-4 h-4 bg-primary rounded-full border-4 border-background glow-effect"></div>
+      <section className="section-rule py-24 md:py-32">
+        <div className="site-container">
+          <div className="grid overflow-hidden rounded-[2rem] border border-white/10 bg-card/70 lg:grid-cols-2">
+            <div className="p-7 md:p-12 lg:p-14">
+              <p className="eyebrow mb-5">How we show up</p>
+              <h2 className="section-title">Direct, practical, and accountable.</h2>
+              <div className="mt-9 space-y-4">
+                {approach.map((item) => (
+                  <div key={item} className="flex items-start gap-3">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent"><Check className="h-3.5 w-3.5" /></span>
+                    <span className="text-lg text-foreground/85">{item}</span>
                   </div>
                 ))}
               </div>
             </div>
-          </div>
-        </section>
-
-        {/* Team Section */}
-        <section className="py-20">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl font-bold mb-6">
-                {String(merged.teamTitle ?? '')}
-              </h2>
-              <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-                {String(merged.teamDescription ?? '')}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-              {team.map((member, index) => (
-                <div key={index} className="bg-card/50 backdrop-blur-sm border border-border rounded-2xl p-6 text-center hover:bg-card/70 smooth-transition hover:scale-105">
-                  <div className="inline-flex p-4 rounded-2xl bg-gradient-to-r from-primary to-secondary glow-effect mb-6">
-                    <member.icon className="h-8 w-8 text-background" />
-                  </div>
-                  <h3 className="text-xl font-semibold mb-2">{member.name}</h3>
-                  <p className="text-primary font-medium mb-2">{member.role}</p>
-                  <Badge variant="outline" className="border-secondary/30 text-secondary mb-4">
-                    {member.speciality}
-                  </Badge>
-                  <p className="text-sm text-muted-foreground">{member.description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Values */}
-        <section className="py-20 bg-card/20 backdrop-blur-sm">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl font-bold mb-6">
-                {String(merged.valuesTitle ?? '')}
-              </h2>
-              <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-                {String(merged.valuesDescription ?? '')}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-              {values.map((value, index) => (
-                <div key={index} className="text-center p-6 bg-card/50 backdrop-blur-sm border border-border rounded-2xl hover:bg-card/70 smooth-transition hover:scale-105">
-                  <div className="inline-flex p-4 rounded-2xl bg-gradient-to-r from-primary to-secondary glow-effect mb-6">
-                    <value.icon className="h-6 w-6 text-background" />
-                  </div>
-                  <h3 className="text-xl font-semibold mb-4">{value.title}</h3>
-                  <p className="text-muted-foreground">{value.description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* CTA Section */}
-        <section className="py-20">
-          <div className="container mx-auto px-4">
-            <div className="text-center max-w-4xl mx-auto p-12 bg-gradient-to-r from-card/80 to-card/60 backdrop-blur-sm rounded-2xl border border-border card-shadow">
-              <h2 className="text-3xl md:text-4xl font-bold mb-6">
-                {String(merged.ctaTitle ?? '')}
-              </h2>
-              <p className="text-lg text-muted-foreground mb-8">
-                {String(merged.ctaDescription ?? '')}
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <a
-                  href="/contact"
-                  className="inline-flex items-center justify-center px-8 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-background font-semibold glow-effect hover:opacity-90 smooth-transition"
-                >
-                  {String(merged.ctaPrimaryLabel ?? '')}
-                </a>
-                <a
-                  href="/projects"
-                  className="inline-flex items-center justify-center px-8 py-3 rounded-xl border border-border bg-card/50 backdrop-blur-sm hover:bg-card smooth-transition"
-                >
-                  {String(merged.ctaSecondaryLabel ?? '')}
-                </a>
+            <div className="soft-grid flex min-h-[430px] items-end border-t border-white/10 bg-[#0d1422] p-7 lg:border-l lg:border-t-0 md:p-12">
+              <div className="max-w-md rounded-2xl border border-primary/25 bg-background/90 p-7 backdrop-blur">
+                <p className="text-sm font-semibold uppercase tracking-[0.14em] text-secondary">Based in Beirut</p>
+                <p className="mt-4 text-3xl font-semibold">Close enough to collaborate. Built to work worldwide.</p>
+                <p className="mt-4 leading-7 text-muted-foreground">Local context and direct communication, with a delivery process designed for teams wherever they operate.</p>
               </div>
             </div>
           </div>
-        </section>
-      </main>
-      <Footer />
-    </div>
-  );
-};
+        </div>
+      </section>
+
+      <ContactCTA />
+    </main>
+    <Footer />
+  </div>
+);
 
 export default About;

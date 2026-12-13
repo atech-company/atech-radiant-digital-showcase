@@ -359,8 +359,9 @@ const ChatbotWidget = () => {
       )}
 
       <Button
-        className="fixed bottom-5 right-5 z-50 rounded-full h-14 w-14 p-0 shadow-lg bg-gradient-to-r from-primary to-secondary hover:opacity-90 ring-1 ring-primary/30"
+        className="fixed bottom-5 right-5 z-50 h-14 w-14 rounded-full border border-white/15 bg-card p-0 text-primary shadow-lg hover:bg-muted"
         onClick={() => setOpen((v) => !v)}
+        aria-label="Open A TECH chat"
       >
         <MessageCircle className="h-6 w-6" />
       </Button>

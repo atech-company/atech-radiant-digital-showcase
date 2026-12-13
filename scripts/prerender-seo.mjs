@@ -34,6 +34,20 @@ const MAIN_PAGES = [
       "Explore A TECH services: web development, AI solutions, custom software, ERP, POS, mobile apps, SaaS, UI/UX, API integration, and IT consulting.",
   },
   {
+    segment: "software",
+    path: "/software",
+    title: "Custom Software Development",
+    description:
+      "Custom software, business platforms, ERP and POS systems, mobile apps, dashboards, APIs, and workflow automation designed by A TECH.",
+  },
+  {
+    segment: "industries",
+    path: "/industries",
+    title: "Digital Solutions by Industry",
+    description:
+      "Explore how A TECH approaches software and digital products for retail, professional services, hospitality, logistics, healthcare operations, and education.",
+  },
+  {
     segment: "faqs",
     path: "/faqs",
     title: "FAQs",

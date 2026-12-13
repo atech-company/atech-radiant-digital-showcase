@@ -5,6 +5,8 @@
   <url><loc>https://atechleb.com/about</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://atechleb.com/projects</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://atechleb.com/services</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://atechleb.com/software</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://atechleb.com/industries</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://atechleb.com/faqs</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://atechleb.com/contact</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://atechleb.com/login</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
