@@ -28,9 +28,7 @@ const normalizeUrl = (value?: string) => {
 
 const LiveProjectThumbnail = ({ title, websiteUrl, cover, className }: LiveProjectThumbnailProps) => {
   const stageRef = useRef<HTMLDivElement>(null);
-  const [shouldLoad, setShouldLoad] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  const [previewActive, setPreviewActive] = useState(false);
   const [frame, setFrame] = useState({ scale: 0.25, x: 0, y: 0 });
   const [refreshVersion, setRefreshVersion] = useState(0);
   const previewUrl = useMemo(() => normalizeUrl(websiteUrl), [websiteUrl]);
@@ -38,10 +36,6 @@ const LiveProjectThumbnail = ({ title, websiteUrl, cover, className }: LiveProje
     const index = Array.from(title).reduce((total, character) => total + character.charCodeAt(0), 0) % PREVIEW_PALETTES.length;
     return PREVIEW_PALETTES[index];
   }, [title]);
-
-  useEffect(() => {
-    if (previewActive && previewUrl) setShouldLoad(true);
-  }, [previewActive, previewUrl]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -62,10 +56,10 @@ const LiveProjectThumbnail = ({ title, websiteUrl, cover, className }: LiveProje
     const observer = new ResizeObserver(updateFrame);
     observer.observe(stage);
     return () => observer.disconnect();
-  }, [cover, shouldLoad]);
+  }, [cover]);
 
   useEffect(() => {
-    if (!shouldLoad || !previewUrl) return;
+    if (!previewUrl) return;
     const interval = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
         setLoaded(false);
@@ -73,21 +67,21 @@ const LiveProjectThumbnail = ({ title, websiteUrl, cover, className }: LiveProje
       }
     }, REFRESH_INTERVAL);
     return () => window.clearInterval(interval);
-  }, [previewUrl, shouldLoad]);
+  }, [previewUrl]);
 
-  const livePreview = previewUrl && shouldLoad ? (
+  const livePreview = previewUrl ? (
     <iframe
       key={refreshVersion}
       src={previewUrl}
       title={`${title} live website preview`}
-      className={cn('pointer-events-none absolute left-0 top-0 border-0 bg-white transition-opacity duration-300', previewActive && loaded ? 'opacity-100' : 'opacity-0')}
+      className={cn('pointer-events-none absolute left-0 top-0 border-0 bg-white transition-opacity duration-500', loaded ? 'opacity-100' : 'opacity-0')}
       style={{
         width: `${PREVIEW_WIDTH}px`,
         height: `${PREVIEW_HEIGHT}px`,
         transform: `translate(${frame.x}px, ${frame.y}px) scale(${frame.scale})`,
         transformOrigin: 'top left',
       }}
-      loading="lazy"
+      loading="eager"
       sandbox="allow-scripts allow-same-origin allow-forms"
       referrerPolicy="strict-origin-when-cross-origin"
       tabIndex={-1}
@@ -100,10 +94,6 @@ const LiveProjectThumbnail = ({ title, websiteUrl, cover, className }: LiveProje
     <div
       className={cn('relative aspect-[16/10] overflow-hidden bg-[#edf0f5]', className)}
       aria-label={previewUrl ? `Live preview of ${title}` : `Preview image of ${title}`}
-      onMouseEnter={() => setPreviewActive(true)}
-      onMouseLeave={() => setPreviewActive(false)}
-      onFocusCapture={() => setPreviewActive(true)}
-      onBlurCapture={() => setPreviewActive(false)}
     >
       {cover ? (
         <div ref={stageRef} className="absolute inset-0 overflow-hidden">
@@ -160,12 +150,12 @@ const LiveProjectThumbnail = ({ title, websiteUrl, cover, className }: LiveProje
         </span>
         {previewUrl && (
           <span className="rounded-full border border-white/15 bg-background/80 px-2.5 py-1 text-[11px] text-muted-foreground shadow-sm backdrop-blur-md">
-            {previewActive ? 'Live now' : 'Hover to preview'}
+            Auto-updating
           </span>
         )}
       </div>
 
-      {previewUrl && previewActive && !loaded && (
+      {previewUrl && !loaded && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="rounded-full border border-white/15 bg-background/55 p-2 shadow-lg backdrop-blur-md">
             <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/20 border-t-primary" />
