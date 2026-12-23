@@ -62,7 +62,7 @@ const RotatingGlobe = () => {
         color: 0x78a9ff,
         wireframe: true,
         transparent: true,
-        opacity: 0.045,
+        opacity: 0.018,
       });
       globe.add(new THREE.Mesh(sphereGeometry, wireMaterial));
 
@@ -125,9 +125,9 @@ const RotatingGlobe = () => {
       landGeometry.setAttribute('position', new THREE.Float32BufferAttribute(landPositions, 3));
       const landMaterial = new THREE.PointsMaterial({
         color: 0x6fa5ff,
-        size: window.innerWidth < 640 ? 0.025 : 0.019,
+        size: window.innerWidth < 640 ? 0.019 : 0.015,
         transparent: true,
-        opacity: 0.92,
+        opacity: 0.82,
         sizeAttenuation: true,
       });
       globe.add(new THREE.Points(landGeometry, landMaterial));
@@ -135,7 +135,7 @@ const RotatingGlobe = () => {
       const gridMaterial = new THREE.LineBasicMaterial({
         color: 0x6fa5ff,
         transparent: true,
-        opacity: 0.1,
+        opacity: 0.055,
       });
 
       [-60, -30, 0, 30, 60].forEach((latitude) => {
@@ -151,6 +151,9 @@ const RotatingGlobe = () => {
       const beirut: [number, number] = [33.8938, 35.5018];
       const destinations: Array<[number, number]> = [
         [25.2048, 55.2708],
+        [40.7128, -74.0060], // New York
+        [31.9539, 35.9106], // Amman
+        [48.8566, 2.3522], // Paris
         [51.5072, -0.1276],
         [43.6532, -79.3832],
         [-33.8688, 151.2093],
@@ -291,7 +294,7 @@ const RotatingGlobe = () => {
         lastTime = time;
 
         if (visible && document.visibilityState === 'visible') {
-          if (!dragging && !reducedMotion) targetRotation += delta * 0.14;
+          if (!dragging && !reducedMotion) targetRotation += delta * 0.09;
           currentRotation += (targetRotation - currentRotation) * 0.08;
           globe.rotation.y = currentRotation;
           beirutMarker.scale.setScalar(1 + Math.sin(time * 0.003) * 0.18);
@@ -301,7 +304,7 @@ const RotatingGlobe = () => {
             pulse.scale.setScalar(0.78 + Math.sin(time * 0.006 + index) * 0.22);
           });
           arcMaterials.forEach((material, index) => {
-            material.opacity = 0.42 + Math.sin(time * 0.0018 + index * 0.8) * 0.18;
+            material.opacity = 0.34 + Math.sin(time * 0.0018 + index * 0.8) * 0.12;
           });
           atechLabel.material.opacity = 0.86 + Math.sin(time * 0.0025) * 0.12;
           renderer.render(scene, camera);
@@ -361,16 +364,17 @@ const RotatingGlobe = () => {
           <g fill="#74e0ba" opacity=".85" transform={'rotate('+angle+' 100 100)'}>
             <path d="M25 55L49 32 76 42 81 63 65 78 53 102 38 83Z M67 106L88 111 91 132 76 169 66 144Z M99 55L124 34 163 47 178 69 151 91 126 77 119 100 99 85Z M103 92L129 99 125 128 111 151 99 125Z M149 137L173 130 181 149 157 159Z"/>
           </g>
-          <circle cx="123" cy="79" r="4" fill="#ff7b57"/>
+          <g fill="none" stroke="#78a9ff" strokeWidth="1" opacity=".65"><path d="M123 79 Q85 20 53 62 M123 79 Q110 40 108 58 M123 79 Q136 68 124 83"/></g><g fill="#74e0ba"><circle cx="53" cy="62" r="2"/><circle cx="108" cy="58" r="2"/><circle cx="124" cy="83" r="2"/></g><circle cx="123" cy="79" r="4" fill="#ff7b57"/>
         </svg>
       </div>}
       <canvas ref={canvasRef} className={fallback ? "invisible relative h-full w-full pointer-events-none" : "relative h-full w-full cursor-grab touch-pan-y active:cursor-grabbing"} />
       <div className="pointer-events-none absolute left-[10%] top-[22%] rounded-full border border-secondary/30 bg-background/85 px-3 py-2 text-xs font-semibold text-secondary shadow-xl backdrop-blur">
         Beirut · A TECH
       </div>
-      <div className="pointer-events-none absolute bottom-[16%] right-[4%] max-w-[180px] rounded-2xl border border-white/10 bg-card/85 p-3 shadow-xl backdrop-blur">
+      <div className="pointer-events-none absolute bottom-[8%] right-[4%] max-w-[180px] rounded-xl border border-white/10 bg-card/85 p-2">
         <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground">Remote delivery</p>
-        <p className="mt-1 text-sm font-semibold text-foreground">Collaborating worldwide</p>
+        <p className="mt-1 text-xs font-semibold text-foreground">USA · Jordan · France</p>
+        <p className="text-xs text-muted-foreground">And worldwide</p>
       </div>
     </div>
   );
