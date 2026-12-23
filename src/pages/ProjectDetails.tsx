@@ -9,12 +9,30 @@ import { Link, useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
 import ProjectVisitButton from '@/components/ProjectVisitButton';
+import { Monitor, Tablet, Smartphone, Maximize, RefreshCw } from 'lucide-react';
 import LiveProjectThumbnail from '@/components/LiveProjectThumbnail';
 
 const ProjectDetails = () => {
   const { slug = '' } = useParams();
   const { data: project, isLoading, error } = useProject(slug);
   const { user } = useAuth();
+  const [device, setDevice] = useState('100%');
+  const [revision, setRevision] = useState(0);
+  const [expanded, setExpanded] = useState(false);
+  const previewUrl = useMemo(() => {
+    const value = project?.websiteUrl?.trim();
+    if (!value) return null;
+    try {
+      const url = new URL(/^https?:\/\//i.test(value) ? value : 'https://' + value);
+      return url.protocol === 'https:' && url.origin !== window.location.origin ? url.href : null;
+    } catch { return null; }
+  }, [project?.websiteUrl]);
+  useEffect(() => {
+    if (!expanded) return;
+    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setExpanded(false); };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [expanded]);
   const [activeImage, setActiveImage] = useState<string | null>(null);
   const [isTreeVisible, setIsTreeVisible] = useState(false);
   const { data: favoriteSlugs = [] } = useFavorites(Boolean(user));
@@ -96,12 +114,25 @@ const ProjectDetails = () => {
                 </div>
               )}
 
-              <LiveProjectThumbnail
-                title={project.title}
-                websiteUrl={project.websiteUrl}
-                cover={project.cover}
-                className="mb-10 rounded-[1.5rem] border border-white/10 shadow-2xl shadow-black/20"
-              />
+              {previewUrl ? (
+                <section className={expanded ? 'fixed inset-0 z-[100] bg-background p-3 flex flex-col' : 'mb-10 rounded-2xl border border-border bg-card p-3'}>
+                  <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="mr-auto font-semibold">Interactive website</span>
+                    {([{width:'100%', label:'Desktop', Icon:Monitor},{width:'768px',label:'Tablet',Icon:Tablet},{width:'390px',label:'Mobile',Icon:Smartphone}]).map(({width,label,Icon}) => (
+                      <Button key={label} size="icon" variant={device===width?'default':'outline'} aria-label={label} aria-pressed={device===width} onClick={()=>setDevice(width)}><Icon className="h-4 w-4"/></Button>
+                    ))}
+                    <Button size="icon" variant="outline" aria-label="Reload website" onClick={()=>setRevision(n=>n+1)}><RefreshCw className="h-4 w-4"/></Button>
+                    <Button variant="outline" onClick={()=>setExpanded(v=>!v)}><Maximize className="h-4 w-4 mr-2"/>{expanded?'Close':'Expand'}</Button>
+                    <a href={previewUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-primary underline">Open website</a>
+                  </div>
+                  <div className="mx-auto w-full overflow-hidden rounded-lg border border-border bg-white" style={{maxWidth:device}}>
+                    <iframe key={previewUrl+revision} src={previewUrl} title={project.title+' interactive website'} className="block w-full border-0" style={{height:expanded?'calc(100dvh - 125px)':'min(75vh, 800px)',minHeight:320}} sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerPolicy="strict-origin-when-cross-origin"/>
+                  </div>
+                  <p className="mt-2 text-xs text-muted-foreground">Browse the live website here. If it does not display or a feature is blocked, use Open website. Actions may affect the real website.</p>
+                </section>
+              ) : (
+                <LiveProjectThumbnail title={project.title} cover={project.cover} className="mb-10 rounded-[1.5rem] border border-white/10 shadow-2xl shadow-black/20"/>
+              )}
 
               {project.body && (
                 <section className="prose prose-invert max-w-none mb-10">
