@@ -126,7 +126,7 @@ const ProjectDetails = () => {
                     <a href={previewUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-primary underline">Open website</a>
                   </div>
                   <div className="mx-auto w-full overflow-hidden rounded-lg border border-border bg-white" style={{maxWidth:device}}>
-                    <iframe key={previewUrl+revision} src={previewUrl} title={project.title+' interactive website'} className="block w-full border-0" style={{height:expanded?'calc(100dvh - 125px)':'min(75vh, 800px)',minHeight:320}} sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerPolicy="strict-origin-when-cross-origin"/>
+                    <iframe key={previewUrl+revision} src={previewUrl} loading="lazy" title={project.title+' interactive website'} className="block w-full border-0" style={{height:expanded?'calc(100dvh - 125px)':'min(75vh, 800px)',minHeight:320}} sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerPolicy="strict-origin-when-cross-origin"/>
                   </div>
                   <p className="mt-2 text-xs text-muted-foreground">Browse the live website here. If it does not display or a feature is blocked, use Open website. Actions may affect the real website.</p>
                 </section>
