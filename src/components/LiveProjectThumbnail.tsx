@@ -11,7 +11,6 @@ type LiveProjectThumbnailProps = {
 
 const PREVIEW_WIDTH = 1280;
 const PREVIEW_HEIGHT = 800;
-const REFRESH_INTERVAL = 5 * 60 * 1000;
 const PREVIEW_PALETTES = [
   ['#0f1830', '#5968f2', '#72d5ff'],
   ['#18152b', '#b765d4', '#f3a6c4'],
@@ -30,7 +29,7 @@ const LiveProjectThumbnail = ({ title, websiteUrl, cover, className }: LiveProje
   const stageRef = useRef<HTMLDivElement>(null);
   const [loaded, setLoaded] = useState(false);
   const [frame, setFrame] = useState({ scale: 0.25, x: 0, y: 0 });
-  const [refreshVersion, setRefreshVersion] = useState(0);
+  const [visible, setVisible] = useState(false);
   const previewUrl = useMemo(() => normalizeUrl(websiteUrl), [websiteUrl]);
   const palette = useMemo(() => {
     const index = Array.from(title).reduce((total, character) => total + character.charCodeAt(0), 0) % PREVIEW_PALETTES.length;
@@ -59,19 +58,18 @@ const LiveProjectThumbnail = ({ title, websiteUrl, cover, className }: LiveProje
   }, [cover]);
 
   useEffect(() => {
-    if (!previewUrl) return;
-    const interval = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        setLoaded(false);
-        setRefreshVersion((version) => version + 1);
-      }
-    }, REFRESH_INTERVAL);
-    return () => window.clearInterval(interval);
-  }, [previewUrl]);
+    const stage = stageRef.current;
+    if (!stage || cover || !previewUrl) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setVisible(true); observer.disconnect(); }
+    });
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, [cover, previewUrl]);
 
-  const livePreview = previewUrl ? (
+  const livePreview = previewUrl && !cover && visible ? (
     <iframe
-      key={refreshVersion}
+      key={previewUrl}
       src={previewUrl}
       title={`${title} live website preview`}
       className={cn('pointer-events-none absolute left-0 top-0 border-0 bg-white transition-opacity duration-500', loaded ? 'opacity-100' : 'opacity-0')}
@@ -81,7 +79,7 @@ const LiveProjectThumbnail = ({ title, websiteUrl, cover, className }: LiveProje
         transform: `translate(${frame.x}px, ${frame.y}px) scale(${frame.scale})`,
         transformOrigin: 'top left',
       }}
-      loading="eager"
+      loading="lazy"
       sandbox="allow-scripts allow-same-origin allow-forms"
       referrerPolicy="strict-origin-when-cross-origin"
       tabIndex={-1}
@@ -132,12 +130,12 @@ const LiveProjectThumbnail = ({ title, websiteUrl, cover, className }: LiveProje
         </span>
         {previewUrl && (
           <span className="rounded-full border border-white/15 bg-background/80 px-2.5 py-1 text-[11px] text-muted-foreground shadow-sm backdrop-blur-md">
-            Auto-updating
+            Open project to explore
           </span>
         )}
       </div>
 
-      {previewUrl && !loaded && (
+      {previewUrl && !cover && visible && !loaded && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="rounded-full border border-white/15 bg-background/55 p-2 shadow-lg backdrop-blur-md">
             <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/20 border-t-primary" />
