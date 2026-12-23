@@ -25,6 +25,7 @@ const CmsGate = lazy(() => import('./pages/CmsGate'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Profile = lazy(() => import('./pages/Profile'));
 const NotFound = lazy(() => import('./pages/NotFound'));
+const Legal = lazy(() => import('./pages/Legal'));
 const ChatbotWidget = lazy(() => import('@/components/ChatbotWidget'));
 
 const queryClient = new QueryClient({
@@ -93,6 +94,9 @@ const App = () => (
               <Route path="/cms" element={<CmsGate />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/profile" element={<Profile />} />
+              <Route path="/privacy" element={<Legal document="privacy" />} />
+              <Route path="/terms" element={<Legal document="terms" />} />
+              <Route path="/cookies" element={<Legal document="cookies" />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>

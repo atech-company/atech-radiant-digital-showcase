@@ -1,7 +1,14 @@
 {
   "title": "Frequently Asked Questions",
+  "intro": "Straight answers about planning, delivery, ownership, support, and what it is like to work with A TECH.",
   "faqs": [
-    { "question": "How do we start?", "answer": "Contact us with your project idea." },
-    { "question": "Do you offer support?", "answer": "Yes, we provide ongoing support and maintenance." }
+    { "question": "How does a project begin?", "answer": "We begin with a focused discovery conversation about your users, operation, goals, constraints, and current systems. You then receive a recommended scope and clear next step." },
+    { "question": "Can you help us define the right solution?", "answer": "Yes. You do not need to arrive with a finished specification. We can map the workflow, identify priorities, and shape a realistic first release before development begins." },
+    { "question": "Do you work with existing websites and systems?", "answer": "Yes. We can audit, redesign, extend, integrate, or progressively replace an existing platform when a full rebuild is not the right business decision." },
+    { "question": "What technologies do you use?", "answer": "We select technology around the product and maintenance needs. Our work commonly includes React, Laravel, APIs, cloud services, mobile frameworks, relational databases, and modern content systems." },
+    { "question": "Will the website be fast and mobile friendly?", "answer": "Performance, responsive behavior, accessibility, and technical SEO are treated as core requirements rather than final-stage extras." },
+    { "question": "Can our team manage the content?", "answer": "Yes. We can provide an administration dashboard or content workflow so approved team members can update pages, projects, media, and customer-facing information." },
+    { "question": "Who owns the finished work?", "answer": "Project ownership and handover are defined clearly in the agreement. We provide the agreed source code, assets, documentation, and deployment access." },
+    { "question": "Do you provide support after launch?", "answer": "Yes. Ongoing support can include monitoring, updates, security maintenance, content assistance, performance improvements, and planned feature development." }
   ]
 }

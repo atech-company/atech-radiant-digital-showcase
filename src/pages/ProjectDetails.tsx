@@ -3,13 +3,13 @@ import Footer from '@/components/Footer';
 import SeoHead from '@/components/SeoHead';
 import { breadcrumbSchema, organizationSchema } from '@/lib/schema';
 import { Badge } from '@/components/ui/badge';
-import { useProject } from '@/hooks/use-content';
+import { useFavorites, useProject, useToggleFavorite } from '@/hooks/use-content';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
-import { isFavorite, toggleFavorite } from '@/lib/favorites';
 import ProjectVisitButton from '@/components/ProjectVisitButton';
+import LiveProjectThumbnail from '@/components/LiveProjectThumbnail';
 
 const ProjectDetails = () => {
   const { slug = '' } = useParams();
@@ -17,7 +17,8 @@ const ProjectDetails = () => {
   const { user } = useAuth();
   const [activeImage, setActiveImage] = useState<string | null>(null);
   const [isTreeVisible, setIsTreeVisible] = useState(false);
-  const [, setRefreshFav] = useState(0);
+  const { data: favoriteSlugs = [] } = useFavorites(Boolean(user));
+  const toggleFavoriteMutation = useToggleFavorite();
   const allImages = useMemo(
     () => [project?.cover, ...(project?.gallery ?? [])].filter((img): img is string => Boolean(img)),
     [project?.cover, project?.gallery]
@@ -70,12 +71,10 @@ const ProjectDetails = () => {
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => {
-                      toggleFavorite(user.id, project.slug);
-                      setRefreshFav((v) => v + 1);
-                    }}
+                    onClick={() => toggleFavoriteMutation.mutate(project.slug)}
+                    disabled={toggleFavoriteMutation.isPending}
                   >
-                    {isFavorite(user.id, project.slug) ? 'Remove Favorite' : 'Add to Favorites'}
+                    {favoriteSlugs.includes(project.slug) ? 'Remove Favorite' : 'Save Project'}
                   </Button>
                 )}
                 <ProjectVisitButton url={project.websiteUrl} />
@@ -97,21 +96,12 @@ const ProjectDetails = () => {
                 </div>
               )}
 
-              {project.cover && (
-                <button
-                  type="button"
-                  onClick={() => setActiveImage(project.cover!)}
-                  className="w-full mb-8 text-left"
-                >
-                  <img
-                    src={project.cover}
-                    alt={`${project.title} project cover`}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full max-h-[520px] object-cover rounded-xl cursor-zoom-in"
-                  />
-                </button>
-              )}
+              <LiveProjectThumbnail
+                title={project.title}
+                websiteUrl={project.websiteUrl}
+                cover={project.cover}
+                className="mb-10 rounded-[1.5rem] border border-white/10 shadow-2xl shadow-black/20"
+              />
 
               {project.body && (
                 <section className="prose prose-invert max-w-none mb-10">

@@ -4,13 +4,12 @@ import SeoHead from '@/components/SeoHead';
 import { PAGE_SEO } from '@/lib/seo';
 import { breadcrumbSchema, organizationSchema } from '@/lib/schema';
 import { Card } from '@/components/ui/card';
-import { usePageContent, useProjectsList } from '@/hooks/use-content';
+import { useFavorites, usePageContent, useProjectsList, useToggleFavorite } from '@/hooks/use-content';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
-import { getFavorites, toggleFavorite } from '@/lib/favorites';
-import { useState } from 'react';
 import ProjectVisitButton from '@/components/ProjectVisitButton';
+import LiveProjectThumbnail from '@/components/LiveProjectThumbnail';
 
 const exampleEngagements = [
   {
@@ -34,9 +33,9 @@ const Projects = () => {
   const { data, isLoading, error } = useProjectsList();
   const { data: cmsPage } = usePageContent('projects');
   const { user } = useAuth();
-  const [, setVersion] = useState(0);
+  const { data: favorites = [] } = useFavorites(Boolean(user));
+  const toggleFavoriteMutation = useToggleFavorite();
   const projects = data?.projects ?? [];
-  const favorites = user ? getFavorites(user.id) : [];
   const merged = (cmsPage?.sections ?? []).reduce<Record<string, unknown>>((acc, section) => {
     Object.assign(acc, section.payload ?? {});
     return acc;
@@ -63,7 +62,7 @@ const Projects = () => {
               {String(merged.heroTitle ?? 'Digital work built for')} <span className="gradient-text">{String(merged.heroAccent ?? 'real use.')}</span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-              {String(merged.heroDescription ?? 'Published case studies appear here as they are approved. These examples show the kinds of business challenges A TECH can take from idea to launch.')}
+              {String(merged.heroDescription ?? 'Explore live commerce experiences, company websites, customer portals, and operational tools designed and delivered by A TECH.')}
             </p>
           </div>
 
@@ -85,15 +84,27 @@ const Projects = () => {
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div>
+                <div className="mb-4 flex items-center gap-3 text-sm font-medium text-muted-foreground md:hidden">
+                  <span>Swipe to explore projects</span>
+                  <span className="h-px flex-1 bg-gradient-to-r from-primary/60 to-transparent" />
+                  <span aria-hidden="true" className="animate-pulse text-primary">•••</span>
+                </div>
+                <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3">
                 {projects.map((p) => (
-                  <Card key={p.slug} className="p-6 h-full transition-colors hover:border-primary/50 flex flex-col">
-                    <Link to={`/projects/${p.slug}`} className="flex-1 block">
-                      {p.cover && (
-                        <img src={p.cover} alt={p.title} className="w-full h-40 object-cover rounded mb-4" />
-                      )}
-                      <h3 className="text-xl font-bold mb-2">{p.title}</h3>
-                      <p className="text-muted-foreground text-sm mb-3">{p.summary}</p>
+                  <Card key={p.slug} className="group flex h-full min-w-[86vw] snap-center flex-col overflow-hidden border-white/10 p-0 shadow-xl shadow-black/10 transition-colors hover:border-primary/50 sm:min-w-[68vw] md:min-w-0">
+                    <Link to={`/projects/${p.slug}`} className="block overflow-hidden" aria-label={`View ${p.title} project`}>
+                      <LiveProjectThumbnail
+                        title={p.title}
+                        websiteUrl={p.websiteUrl}
+                        cover={p.cover}
+                        className="rounded-none transition-transform duration-500 group-hover:scale-[1.015]"
+                      />
+                    </Link>
+                    <div className="flex flex-1 flex-col p-6">
+                      <Link to={`/projects/${p.slug}`} className="flex-1 block">
+                        <h3 className="text-xl font-bold mb-2 transition-colors hover:text-primary">{p.title}</h3>
+                        <p className="text-muted-foreground text-sm mb-3">{p.summary}</p>
                       {p.tags && p.tags.length > 0 && (
                         <div className="flex flex-wrap gap-2">
                           {p.tags.map((t) => (
@@ -101,25 +112,25 @@ const Projects = () => {
                           ))}
                         </div>
                       )}
-                    </Link>
-                    <div className="flex flex-wrap gap-2 mt-4">
-                      {user && (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            toggleFavorite(user.id, p.slug);
-                            setVersion((v) => v + 1);
-                          }}
-                        >
-                          {favorites.includes(p.slug) ? 'Remove Favorite' : 'Add to Favorites'}
-                        </Button>
-                      )}
-                      <ProjectVisitButton url={p.websiteUrl} />
+                      </Link>
+                      <div className="flex flex-wrap gap-2 mt-4">
+                        {user && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => toggleFavoriteMutation.mutate(p.slug)}
+                            disabled={toggleFavoriteMutation.isPending}
+                          >
+                            {favorites.includes(p.slug) ? 'Remove Favorite' : 'Add to Favorites'}
+                          </Button>
+                        )}
+                        <ProjectVisitButton url={p.websiteUrl} />
+                      </div>
                     </div>
                   </Card>
                 ))}
+                </div>
               </div>
             )
           )}

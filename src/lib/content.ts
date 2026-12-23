@@ -149,12 +149,18 @@ export type Project = {
 	title: string;
 	slug: string;
 	summary: string;
+	industry?: string;
+	projectType?: string;
 	websiteUrl?: string;
 	publishedAt?: string;
 	cover?: string;
 	gallery?: string[];
 	tags?: string[];
 	body?: string;
+	challenge?: string;
+	response?: string;
+	experience?: string;
+	deliverables?: string[];
 };
 
 export type ProjectsList = {
@@ -182,9 +188,16 @@ type WrappedResponse<T> = {
 };
 
 export async function fetchProjects(signal?: AbortSignal): Promise<ProjectsList> {
+	if (import.meta.env.DEV) {
+		return fetchJson<ProjectsList>('/content/projects/list.json', signal);
+	}
+
 	if (API_BASE_URL) {
 		try {
-			return await fetchJson<ProjectsList>(`${API_BASE_URL}/api/v1/projects`, signal);
+			const remoteProjects = await fetchJson<ProjectsList>(`${API_BASE_URL}/api/v1/projects`, signal);
+			if (remoteProjects.projects?.length > 0) {
+				return remoteProjects;
+			}
 		} catch {
 			// Fallback keeps frontend running if backend is unavailable.
 		}
@@ -216,6 +229,11 @@ function normalizeProject(project: Project & { gallery?: unknown; date?: string 
 }
 
 export async function fetchProjectBySlug(slug: string, signal?: AbortSignal): Promise<Project> {
+	if (import.meta.env.DEV) {
+		const localProject = await fetchJson<Project>(`/content/projects/${slug}.json`, signal);
+		return normalizeProject(localProject);
+	}
+
 	if (API_BASE_URL) {
 		try {
 			const project = await fetchJson<Project | WrappedResponse<Project>>(`${API_BASE_URL}/api/v1/projects/${slug}`, signal);
@@ -239,23 +257,11 @@ export async function fetchTestimonials(signal?: AbortSignal): Promise<Testimoni
 }
 
 export async function submitTestimonial(payload: Omit<Testimonial, "id" | "isApproved" | "createdAt">): Promise<void> {
-	if (!API_BASE_URL) throw new Error("API base URL is not configured.");
-
-	const response = await fetch(`${API_BASE_URL}/api/v1/testimonials`, {
-		method: "POST",
-		headers: {
-			"content-type": "application/json",
-		},
-		body: JSON.stringify(payload),
-	});
-
-	if (!response.ok) {
-		throw new Error("Failed to submit testimonial.");
-	}
+	const { authFetch } = await import('@/lib/auth');
+	await authFetch('/testimonials', { method: 'POST', body: JSON.stringify(payload) });
 }
 
-export async function fetchMyTestimonials(email: string, signal?: AbortSignal): Promise<TestimonialsList> {
-	if (!API_BASE_URL || !email) return { testimonials: [] };
-	const query = new URLSearchParams({ email });
-	return fetchJson<TestimonialsList>(`${API_BASE_URL}/api/v1/testimonials/mine?${query.toString()}`, signal);
+export async function fetchMyTestimonials(signal?: AbortSignal): Promise<TestimonialsList> {
+	const { authFetch } = await import('@/lib/auth');
+	return authFetch<TestimonialsList>('/testimonials/mine', { signal });
 }

@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import { useHomeContent, useProjectsList } from '@/hooks/use-content';
 import ProjectVisitButton from '@/components/ProjectVisitButton';
+import LiveProjectThumbnail from '@/components/LiveProjectThumbnail';
 
 const exampleBuilds = [
   {
@@ -49,26 +50,38 @@ const ProjectsSection = () => {
         </div>
 
         {projects.length > 0 ? (
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="relative">
+            <div className="mb-4 flex items-center gap-3 text-sm font-medium text-muted-foreground lg:hidden">
+              <span>Swipe through our work</span>
+              <span className="h-px flex-1 bg-gradient-to-r from-primary/60 to-transparent" />
+              <span aria-hidden="true" className="animate-pulse text-primary">•••</span>
+            </div>
+            <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:grid lg:grid-cols-2 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0">
             {projects.slice(0, 4).map((project, index) => (
-              <article key={project.slug} className={`group overflow-hidden rounded-[1.5rem] border border-white/10 bg-card/70 ${index === 0 ? 'lg:col-span-2' : ''}`}>
-                <Link to={`/projects/${project.slug}`} className={`grid h-full ${index === 0 ? 'lg:grid-cols-[1.15fr_0.85fr]' : ''}`}>
-                  <div className={`overflow-hidden bg-muted ${index === 0 ? 'min-h-[320px]' : 'h-64'}`}>
-                    {project.cover ? (
-                      <img src={project.cover} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-                    ) : (
-                      <div className="soft-grid flex h-full items-center justify-center text-sm text-muted-foreground">Project preview</div>
-                    )}
-                  </div>
-                  <div className="flex flex-col justify-center p-7 md:p-10">
-                    <p className="text-sm font-semibold uppercase tracking-[0.14em] text-secondary">{project.tags?.slice(0, 2).join(' · ') || 'A TECH project'}</p>
-                    <h3 className="mt-4 text-3xl font-semibold md:text-4xl">{project.title}</h3>
-                    <p className="mt-4 leading-7 text-muted-foreground">{project.summary}</p>
-                    {project.websiteUrl && <div className="mt-7"><ProjectVisitButton url={project.websiteUrl} /></div>}
-                  </div>
+              <article
+                key={project.slug}
+                className={`group min-w-[86vw] snap-center overflow-hidden rounded-[1.5rem] border border-white/10 bg-card/70 shadow-xl shadow-black/10 sm:min-w-[68vw] lg:min-w-0 ${index === 0 ? 'lg:col-span-2 lg:grid lg:grid-cols-[1.15fr_0.85fr]' : ''}`}
+              >
+                <Link to={`/projects/${project.slug}`} className="block overflow-hidden" aria-label={`View ${project.title} project`}>
+                  <LiveProjectThumbnail
+                    title={project.title}
+                    websiteUrl={project.websiteUrl}
+                    cover={project.cover}
+                    className={`rounded-none transition-transform duration-500 group-hover:scale-[1.015] ${index === 0 ? 'lg:min-h-[360px]' : ''}`}
+                  />
                 </Link>
+                <div className="flex flex-col justify-center p-7 md:p-10">
+                  <p className="text-sm font-semibold uppercase tracking-[0.14em] text-secondary">{project.tags?.slice(0, 2).join(' · ') || 'A TECH project'}</p>
+                  <Link to={`/projects/${project.slug}`} className="mt-4 block">
+                    <h3 className="text-3xl font-semibold transition-colors hover:text-primary md:text-4xl">{project.title}</h3>
+                  </Link>
+                  <p className="mt-4 leading-7 text-muted-foreground">{project.summary}</p>
+                  {project.websiteUrl && <div className="mt-7"><ProjectVisitButton url={project.websiteUrl} /></div>}
+                </div>
               </article>
             ))}
+            </div>
+            <div className="pointer-events-none absolute inset-y-10 right-[-1px] w-8 bg-gradient-to-l from-background to-transparent lg:hidden" aria-hidden="true" />
           </div>
         ) : (
           <div className="grid gap-5 lg:grid-cols-3">

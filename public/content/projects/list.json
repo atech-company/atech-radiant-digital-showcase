@@ -1,3 +1,58 @@
 {
-  "projects": []
+  "projects": [
+    {
+      "title": "Lingerie Queen Commerce",
+      "slug": "lingerie-queen-commerce",
+      "summary": "A polished online retail experience that makes product discovery, browsing, and purchase journeys feel clear across every screen.",
+      "websiteUrl": "https://lingeriequeen.atechleb.com",
+      "publishedAt": "2026-12-01T10:00:00+02:00",
+      "tags": ["E-commerce", "Responsive UX", "Product Catalog"],
+      "body": "A customer-facing commerce experience shaped around confident product discovery and a simple path to purchase. The interface balances brand character with practical navigation, mobile responsiveness, and a content structure that can grow with the catalog."
+    },
+    {
+      "title": "Computer CHS Lab Storefront",
+      "slug": "computer-chs-lab-storefront",
+      "summary": "A technology storefront designed to organize a broad hardware catalog while keeping specifications, promotions, and buying actions easy to scan.",
+      "websiteUrl": "https://computerchslab.com",
+      "publishedAt": "2026-11-18T10:00:00+02:00",
+      "tags": ["Web Commerce", "Technology Retail", "Catalog UX"],
+      "body": "This retail platform presents technical products without overwhelming the customer. Strong category structure, readable product information, and responsive merchandising areas help visitors compare options and move from interest to action quickly."
+    },
+    {
+      "title": "Classic Shawarma Digital Experience",
+      "slug": "classic-shawarma-digital-experience",
+      "summary": "A focused restaurant website that combines a distinctive visual identity with practical menu, location, and customer-action journeys.",
+      "websiteUrl": "https://classicshawarma.atechleb.com",
+      "publishedAt": "2026-10-29T10:00:00+02:00",
+      "tags": ["Restaurant", "Brand Website", "Mobile First"],
+      "body": "A fast, mobile-first restaurant experience built to turn appetite into action. The design gives the brand a memorable online presence while keeping essential customer information and ordering paths direct and easy to use."
+    },
+    {
+      "title": "ElectroSLab Client Portal",
+      "slug": "electroslab-client-portal",
+      "summary": "A secure, task-focused portal that gives customers and team members a clean entry point into protected operational tools.",
+      "websiteUrl": "https://tarek.atechleb.com",
+      "publishedAt": "2026-10-23T10:00:00+02:00",
+      "tags": ["Client Portal", "Authentication", "Business Workflow"],
+      "body": "The portal prioritizes clarity and trust at the first interaction. A focused authentication experience, restrained visual system, and protected application structure create a reliable foundation for customer and internal workflows."
+    },
+    {
+      "title": "A TECH POS Workspace",
+      "slug": "atech-pos-workspace",
+      "summary": "A browser-based point-of-sale workspace designed for quick staff access and dependable day-to-day retail operations.",
+      "websiteUrl": "https://pos.atechleb.com",
+      "publishedAt": "2026-09-11T10:00:00+02:00",
+      "tags": ["POS", "Operations", "Role-Based Access"],
+      "body": "A practical operational interface where speed, legibility, and reliable access matter more than decoration. The system provides a clear foundation for sales activity, staff workflows, and future reporting or inventory modules."
+    },
+    {
+      "title": "Speednet Service Portal",
+      "slug": "speednet-service-portal",
+      "summary": "A lightweight service portal prepared for customer support, account information, and future self-service capabilities.",
+      "websiteUrl": "https://speednet.atechleb.com",
+      "publishedAt": "2026-08-12T10:00:00+02:00",
+      "tags": ["Service Portal", "Customer Experience", "Responsive Web"],
+      "body": "A focused digital service foundation designed to communicate system status clearly and support the next stage of customer self-service. Its responsive structure can expand into account, support, and service-management features without redesigning the experience from scratch."
+    }
+  ]
 }

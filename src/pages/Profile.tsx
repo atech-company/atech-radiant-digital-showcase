@@ -10,7 +10,7 @@ import { useState } from 'react';
 
 const Profile = () => {
   const { user, updateProfile } = useAuth();
-  const [username, setUsername] = useState(user?.username ?? '');
+  const [name, setName] = useState(user?.name ?? '');
   const [avatar, setAvatar] = useState(user?.avatar ?? '');
   const [saved, setSaved] = useState(false);
 
@@ -18,7 +18,7 @@ const Profile = () => {
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await updateProfile({ username, avatar });
+    await updateProfile({ name, avatar: avatar || undefined });
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -39,7 +39,7 @@ const Profile = () => {
             <form className="space-y-4" onSubmit={onSubmit}>
               <div>
                 <label className="text-sm block mb-1">Display name</label>
-                <Input value={username} onChange={(e) => setUsername(e.target.value)} required />
+                <Input value={name} onChange={(e) => setName(e.target.value)} required />
               </div>
               <div>
                 <label className="text-sm block mb-1">Avatar URL</label>

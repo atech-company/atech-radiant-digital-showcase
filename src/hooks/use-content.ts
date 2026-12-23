@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CmsPageContent, fetchHomeContent, fetchMyTestimonials, fetchPageContent, fetchProjectBySlug, fetchProjects, fetchSiteBranding, fetchTestimonials, HomeContent, Project, ProjectsList, SiteBranding, TestimonialsList } from "@/lib/content";
+import { fetchFavorites, toggleFavorite } from '@/lib/favorites';
 
 export function useSiteBranding() {
 	return useQuery<SiteBranding, Error>({
@@ -47,13 +48,30 @@ export function useTestimonials() {
 	});
 }
 
-export function useMyTestimonials(email?: string) {
+export function useMyTestimonials(enabled = false) {
 	return useQuery<TestimonialsList, Error>({
-		queryKey: ["my-testimonials", email],
-		queryFn: ({ signal }) => fetchMyTestimonials(email ?? "", signal),
-		enabled: Boolean(email),
+		queryKey: ["my-testimonials"],
+		queryFn: ({ signal }) => fetchMyTestimonials(signal),
+		enabled,
 		staleTime: 30 * 1000,
 		gcTime: 5 * 60 * 1000,
+	});
+}
+
+export function useFavorites(enabled = false) {
+	return useQuery<string[], Error>({
+		queryKey: ['favorites'],
+		queryFn: fetchFavorites,
+		enabled,
+		staleTime: 30 * 1000,
+	});
+}
+
+export function useToggleFavorite() {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: toggleFavorite,
+		onSuccess: () => queryClient.invalidateQueries({ queryKey: ['favorites'] }),
 	});
 }
 

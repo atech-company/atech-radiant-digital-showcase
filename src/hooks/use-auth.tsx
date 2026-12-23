@@ -1,57 +1,38 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { AuthUser, getCurrentUser, login as loginFn, loginWithSocial as loginWithSocialFn, logout as logoutFn, seedDefaultAdmin, signup as signupFn, updateUserProfile as updateUserProfileFn } from '@/lib/auth';
+import { AuthUser, exchangeSocialCode, initializeAuth, login as loginRequest, logout as logoutRequest, signup as signupRequest, updateUserProfile } from '@/lib/auth';
 
- type AuthContextValue = {
+type AuthContextValue = {
 	user: AuthUser | null;
-	login: (username: string, password: string) => Promise<void>;
-	signup: (username: string, password: string) => Promise<void>;
-	loginWithSocial: (profile: { provider: "google" | "github"; email: string; name?: string; avatar?: string }) => Promise<void>;
-	updateProfile: (payload: { username?: string; avatar?: string }) => Promise<void>;
-	logout: () => void;
+	isLoading: boolean;
+	login: (email: string, password: string) => Promise<void>;
+	signup: (name: string, email: string, password: string, confirmation: string) => Promise<void>;
+	completeSocialLogin: (code: string) => Promise<void>;
+	updateProfile: (payload: { name: string; avatar?: string }) => Promise<void>;
+	logout: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 	const [user, setUser] = useState<AuthUser | null>(null);
+	const [isLoading, setIsLoading] = useState(true);
 
 	useEffect(() => {
-		seedDefaultAdmin();
-		setUser(getCurrentUser());
+		void initializeAuth().then(setUser).finally(() => setIsLoading(false));
 	}, []);
 
-	const login = async (username: string, password: string) => {
-		const u = loginFn(username, password);
-		setUser(u);
-	};
+	const login = async (email: string, password: string) => setUser(await loginRequest(email, password));
+	const signup = async (name: string, email: string, password: string, confirmation: string) => setUser(await signupRequest(name, email, password, confirmation));
+	const completeSocialLogin = async (code: string) => setUser(await exchangeSocialCode(code));
+	const updateProfile = async (payload: { name: string; avatar?: string }) => setUser(await updateUserProfile(payload));
+	const logout = async () => { await logoutRequest(); setUser(null); };
 
-	const signup = async (username: string, password: string) => {
-		const u = signupFn(username, password);
-		setUser(u);
-	};
-
-	const loginWithSocial = async (profile: { provider: "google" | "github"; email: string; name?: string; avatar?: string }) => {
-		const u = loginWithSocialFn(profile);
-		setUser(u);
-	};
-
-	const updateProfile = async (payload: { username?: string; avatar?: string }) => {
-		if (!user) return;
-		const updated = updateUserProfileFn(user.id, payload);
-		if (updated) setUser(updated);
-	};
-
-	const logout = () => {
-		logoutFn();
-		setUser(null);
-	};
-
-	const value = useMemo(() => ({ user, login, signup, loginWithSocial, updateProfile, logout }), [user]);
+	const value = useMemo(() => ({ user, isLoading, login, signup, completeSocialLogin, updateProfile, logout }), [user, isLoading]);
 	return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export function useAuth() {
-	const ctx = useContext(AuthContext);
-	if (!ctx) throw new Error('useAuth must be used within AuthProvider');
-	return ctx;
+	const context = useContext(AuthContext);
+	if (!context) throw new Error('useAuth must be used within AuthProvider');
+	return context;
 }

@@ -9,7 +9,9 @@
   <url><loc>https://atechleb.com/industries</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://atechleb.com/faqs</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://atechleb.com/contact</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://atechleb.com/login</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://atechleb.com/privacy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://atechleb.com/terms</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://atechleb.com/cookies</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 
   <!-- Service detail pages -->
   <url><loc>https://atechleb.com/services/web-development</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
@@ -25,6 +27,12 @@
 
   <!-- Portfolio alias -->
   <url><loc>https://atechleb.com/portfolio</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://atechleb.com/projects/lingerie-queen-commerce</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://atechleb.com/projects/computer-chs-lab-storefront</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://atechleb.com/projects/classic-shawarma-digital-experience</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://atechleb.com/projects/electroslab-client-portal</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://atechleb.com/projects/atech-pos-workspace</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://atechleb.com/projects/speednet-service-portal</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 
   <!-- Blog -->
   <url><loc>https://atechleb.com/blog</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>

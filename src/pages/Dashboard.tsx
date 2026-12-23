@@ -3,18 +3,17 @@ import Footer from '@/components/Footer';
 import SeoHead from '@/components/SeoHead';
 import { useAuth } from '@/hooks/use-auth';
 import { Navigate, Link } from 'react-router-dom';
-import { useMyTestimonials, useProjectsList } from '@/hooks/use-content';
-import { getFavorites } from '@/lib/favorites';
+import { useFavorites, useMyTestimonials, useProjectsList } from '@/hooks/use-content';
 import { Card } from '@/components/ui/card';
 
 const Dashboard = () => {
   const { user } = useAuth();
   const { data: projectsData } = useProjectsList();
-  const { data: myTestimonials } = useMyTestimonials(user?.email);
+  const { data: myTestimonials } = useMyTestimonials(Boolean(user));
+  const { data: favoriteSlugs = [] } = useFavorites(Boolean(user));
 
   if (!user) return <Navigate to="/login" replace />;
 
-  const favoriteSlugs = getFavorites(user.id);
   const favoriteProjects = (projectsData?.projects ?? []).filter((p) => favoriteSlugs.includes(p.slug));
 
   return (

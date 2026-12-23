@@ -1,16 +1,8 @@
 {
-  "title": "web design",
+  "title": "Website Design & Development",
   "slug": "web-design",
-  "date": "2025-09-08T12:23:00.000+03:00",
-  "summary": "ewfwf",
-  "tags": [
-    "wf"
-  ],
-  "cover": "/uploads/pos-letter-logo-design-on-white-background-pos-creative-circle-letter-logo-concept-pos-letter-design-pos-letter-logo-design-on-white-background-pos-c-vector.jpg",
-  "body": "wefwfwefw",
-  "gallery": [
-    {
-      "image": "/uploads/pos-letter-logo-design-on-white-background-pos-creative-circle-letter-logo-concept-pos-letter-design-pos-letter-logo-design-on-white-background-pos-c-vector.jpg"
-    }
-  ]
+  "publishedAt": "2026-07-20T10:00:00+03:00",
+  "summary": "A representative A TECH website engagement covering content structure, interface design, responsive development, and launch preparation.",
+  "tags": ["Web Design", "Development", "Performance"],
+  "body": "Every company website starts with clear positioning and a useful content hierarchy. A TECH combines those foundations with a responsive interface, accessible components, strong technical SEO, and a maintainable publishing workflow."
 }

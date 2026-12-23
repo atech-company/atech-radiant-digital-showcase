@@ -154,11 +154,21 @@ const RotatingGlobe = () => {
       ];
 
       const arcMaterials: InstanceType<typeof THREE.LineBasicMaterial>[] = [];
+      const arcCurves: InstanceType<typeof THREE.QuadraticBezierCurve3>[] = [];
+      const routePulses: InstanceType<typeof THREE.Mesh>[] = [];
+      const pulseGeometry = new THREE.SphereGeometry(0.018, 8, 8);
+      const pulseMaterial = new THREE.MeshBasicMaterial({
+        color: 0xb9e8ff,
+        transparent: true,
+        opacity: 0.95,
+        blending: THREE.AdditiveBlending,
+      });
       destinations.forEach((destination, index) => {
         const start = toVector(beirut[0], beirut[1], 1.03);
         const end = toVector(destination[0], destination[1], 1.03);
         const middle = start.clone().add(end).multiplyScalar(0.5).normalize().multiplyScalar(1.28);
         const curve = new THREE.QuadraticBezierCurve3(start, middle, end);
+        arcCurves.push(curve);
         const geometry = new THREE.BufferGeometry().setFromPoints(curve.getPoints(42));
         const material = new THREE.LineBasicMaterial({
           color: index % 2 === 0 ? 0x6fa5ff : 0xff7b57,
@@ -167,6 +177,11 @@ const RotatingGlobe = () => {
         });
         arcMaterials.push(material);
         globe.add(new THREE.Line(geometry, material));
+
+        const pulse = new THREE.Mesh(pulseGeometry, pulseMaterial);
+        pulse.position.copy(curve.getPoint(index / destinations.length));
+        routePulses.push(pulse);
+        globe.add(pulse);
       });
 
       const markerGeometry = new THREE.SphereGeometry(0.025, 10, 10);
@@ -174,6 +189,52 @@ const RotatingGlobe = () => {
       const beirutMarker = new THREE.Mesh(markerGeometry, markerMaterial);
       beirutMarker.position.copy(toVector(beirut[0], beirut[1], 1.035));
       globe.add(beirutMarker);
+
+      const labelCanvas = document.createElement('canvas');
+      labelCanvas.width = 512;
+      labelCanvas.height = 150;
+      const labelContext = labelCanvas.getContext('2d');
+      if (labelContext) {
+        labelContext.clearRect(0, 0, labelCanvas.width, labelCanvas.height);
+        labelContext.fillStyle = 'rgba(7, 14, 29, 0.92)';
+        labelContext.strokeStyle = 'rgba(116, 224, 186, 0.9)';
+        labelContext.lineWidth = 5;
+        labelContext.beginPath();
+        labelContext.roundRect(8, 8, 496, 134, 67);
+        labelContext.fill();
+        labelContext.stroke();
+        labelContext.fillStyle = '#74e0ba';
+        labelContext.beginPath();
+        labelContext.arc(62, 75, 12, 0, Math.PI * 2);
+        labelContext.fill();
+        labelContext.fillStyle = '#f7fbff';
+        labelContext.font = '700 62px Arial, sans-serif';
+        labelContext.letterSpacing = '8px';
+        labelContext.fillText('A TECH', 100, 97);
+      }
+      const labelTexture = new THREE.CanvasTexture(labelCanvas);
+      labelTexture.colorSpace = THREE.SRGBColorSpace;
+      labelTexture.minFilter = THREE.LinearFilter;
+      const labelMaterial = new THREE.SpriteMaterial({
+        map: labelTexture,
+        transparent: true,
+        depthTest: true,
+        depthWrite: false,
+      });
+      const atechLabel = new THREE.Sprite(labelMaterial);
+      atechLabel.position.copy(toVector(beirut[0] + 4, beirut[1], 1.16));
+      atechLabel.scale.set(0.62, 0.18, 1);
+      globe.add(atechLabel);
+
+      const labelStemMaterial = new THREE.LineBasicMaterial({ color: 0x74e0ba, transparent: true, opacity: 0.75 });
+      const labelStem = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([
+          toVector(beirut[0], beirut[1], 1.04),
+          toVector(beirut[0] + 4, beirut[1], 1.13),
+        ]),
+        labelStemMaterial,
+      );
+      globe.add(labelStem);
 
       const pointMaterial = new THREE.MeshBasicMaterial({ color: 0x74e0ba });
       destinations.forEach(([lat, lon]) => {
@@ -230,6 +291,15 @@ const RotatingGlobe = () => {
           currentRotation += (targetRotation - currentRotation) * 0.08;
           globe.rotation.y = currentRotation;
           beirutMarker.scale.setScalar(1 + Math.sin(time * 0.003) * 0.18);
+          routePulses.forEach((pulse, index) => {
+            const progress = (time * 0.00012 + index * 0.24) % 1;
+            pulse.position.copy(arcCurves[index].getPoint(progress));
+            pulse.scale.setScalar(0.78 + Math.sin(time * 0.006 + index) * 0.22);
+          });
+          arcMaterials.forEach((material, index) => {
+            material.opacity = 0.42 + Math.sin(time * 0.0018 + index * 0.8) * 0.18;
+          });
+          atechLabel.material.opacity = 0.86 + Math.sin(time * 0.0025) * 0.12;
           renderer.render(scene, camera);
         }
         animationFrame = window.requestAnimationFrame(render);
@@ -247,7 +317,8 @@ const RotatingGlobe = () => {
         globe.traverse((object) => {
           if ('geometry' in object) (object.geometry as { dispose: () => void }).dispose();
         });
-        [sphereMaterial, wireMaterial, atmosphereMaterial, landMaterial, gridMaterial, markerMaterial, pointMaterial, ...arcMaterials].forEach((material) => material.dispose());
+        [sphereMaterial, wireMaterial, atmosphereMaterial, landMaterial, gridMaterial, markerMaterial, pointMaterial, pulseMaterial, labelMaterial, labelStemMaterial, ...arcMaterials].forEach((material) => material.dispose());
+        labelTexture.dispose();
         renderer.dispose();
       };
     };

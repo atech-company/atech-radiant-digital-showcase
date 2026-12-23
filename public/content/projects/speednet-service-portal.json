@@ -1,0 +1,9 @@
+{
+  "title": "Speednet Service Portal",
+  "slug": "speednet-service-portal",
+  "summary": "A lightweight service portal prepared for customer support, account information, and future self-service capabilities.",
+  "websiteUrl": "https://speednet.atechleb.com",
+  "publishedAt": "2026-08-12T10:00:00+02:00",
+  "tags": ["Service Portal", "Customer Experience", "Responsive Web"],
+  "body": "A focused digital service foundation designed to communicate system status clearly and support the next stage of customer self-service. Its responsive structure can expand into account, support, and service-management features without redesigning the experience from scratch."
+}

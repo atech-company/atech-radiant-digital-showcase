@@ -1,132 +1,92 @@
-export type UserRole = "admin" | "user";
-
 export type AuthUser = {
 	id: string;
-	username: string;
-	email?: string;
-	role: UserRole;
-	password: string; // demo-only storage
-	provider?: "google" | "github";
+	name: string;
+	email: string;
 	avatar?: string;
 };
 
-const USERS_KEY = "atech_users";
-const CURRENT_USER_KEY = "atech_current_user";
+type AuthResponse = { token: string; expiresAt: string; user: AuthUser };
+const TOKEN_KEY = "atech_access_token";
 
-function readUsers(): AuthUser[] {
+export function getApiBaseUrl(): string {
+	const configured = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "");
+	if (configured) return configured;
+	if (typeof window !== "undefined" && /(^|\.)atechleb\.com$/.test(window.location.hostname)) {
+		return "https://admin.atechleb.com";
+	}
+	return "";
+}
+
+const getToken = () => sessionStorage.getItem(TOKEN_KEY);
+const storeToken = (token: string | null) => token ? sessionStorage.setItem(TOKEN_KEY, token) : sessionStorage.removeItem(TOKEN_KEY);
+
+async function parseError(response: Response): Promise<Error> {
+	const data = await response.json().catch(() => ({})) as { message?: string; errors?: Record<string, string[]> };
+	const validationError = data.errors ? Object.values(data.errors).flat()[0] : undefined;
+	return new Error(validationError || data.message || "Something went wrong. Please try again.");
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+	const apiBase = getApiBaseUrl();
+	if (!apiBase) throw new Error("The customer portal is available when the secure API is connected.");
+	const response = await fetch(`${apiBase}/api/v1${path}`, {
+		...init,
+		headers: { Accept: "application/json", ...(init.body ? { "Content-Type": "application/json" } : {}), ...init.headers },
+	});
+	if (!response.ok) throw await parseError(response);
+	return response.json() as Promise<T>;
+}
+
+export async function authFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+	const token = getToken();
+	if (!token) throw new Error("Please sign in to continue.");
 	try {
-		const raw = localStorage.getItem(USERS_KEY);
-		return raw ? (JSON.parse(raw) as AuthUser[]) : [];
-	} catch {
-		return [];
+		return await request<T>(path, { ...init, headers: { ...init.headers, Authorization: `Bearer ${token}` } });
+	} catch (error) {
+		if (error instanceof Error && error.message === "Unauthenticated.") storeToken(null);
+		throw error;
 	}
 }
 
-function writeUsers(users: AuthUser[]) {
-	localStorage.setItem(USERS_KEY, JSON.stringify(users));
-}
-
-export function seedDefaultAdmin() {
-	const users = readUsers();
-	if (!users.some(u => u.role === "admin")) {
-		users.push({ id: crypto.randomUUID(), username: "admin", role: "admin", password: "Atech@12345" });
-		writeUsers(users);
-	}
-}
-
-export function getCurrentUser(): AuthUser | null {
+export async function initializeAuth(): Promise<AuthUser | null> {
+	if (!getToken()) return null;
 	try {
-		const raw = localStorage.getItem(CURRENT_USER_KEY);
-		return raw ? (JSON.parse(raw) as AuthUser) : null;
+		return (await authFetch<{ user: AuthUser }>("/auth/me")).user;
 	} catch {
+		storeToken(null);
 		return null;
 	}
 }
 
-export function setCurrentUser(user: AuthUser | null) {
-	if (user) localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
-	else localStorage.removeItem(CURRENT_USER_KEY);
+export async function login(email: string, password: string): Promise<AuthUser> {
+	const data = await request<AuthResponse>("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
+	storeToken(data.token);
+	return data.user;
 }
 
-export function signup(username: string, password: string): AuthUser {
-	const users = readUsers();
-	if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
-		throw new Error("Username already exists");
+export async function signup(name: string, email: string, password: string, confirmation: string): Promise<AuthUser> {
+	const data = await request<AuthResponse>("/auth/register", {
+		method: "POST",
+		body: JSON.stringify({ name, email, password, password_confirmation: confirmation }),
+	});
+	storeToken(data.token);
+	return data.user;
+}
+
+export async function exchangeSocialCode(code: string): Promise<AuthUser> {
+	const data = await request<AuthResponse>("/auth/exchange", { method: "POST", body: JSON.stringify({ code }) });
+	storeToken(data.token);
+	return data.user;
+}
+
+export async function updateUserProfile(payload: { name: string; avatar?: string }): Promise<AuthUser> {
+	return (await authFetch<{ user: AuthUser }>("/auth/me", { method: "PATCH", body: JSON.stringify(payload) })).user;
+}
+
+export async function logout(): Promise<void> {
+	try {
+		if (getToken()) await authFetch("/auth/logout", { method: "POST" });
+	} finally {
+		storeToken(null);
 	}
-	const newUser: AuthUser = { id: crypto.randomUUID(), username, role: "user", password };
-	users.push(newUser);
-	writeUsers(users);
-	setCurrentUser(newUser);
-	return newUser;
-}
-
-export function loginWithSocial(profile: {
-	provider: "google" | "github";
-	email: string;
-	name?: string;
-	avatar?: string;
-}): AuthUser {
-	const users = readUsers();
-	const existing = users.find(
-		(u) => u.email?.toLowerCase() === profile.email.toLowerCase() || u.username.toLowerCase() === profile.email.toLowerCase(),
-	);
-
-	if (existing) {
-		const updated: AuthUser = {
-			...existing,
-			email: profile.email,
-			username: existing.username || profile.name || profile.email,
-			provider: profile.provider,
-			avatar: profile.avatar,
-		};
-		writeUsers(users.map((u) => (u.id === updated.id ? updated : u)));
-		setCurrentUser(updated);
-		return updated;
-	}
-
-	const newUser: AuthUser = {
-		id: crypto.randomUUID(),
-		username: profile.name || profile.email,
-		email: profile.email,
-		role: "user",
-		password: "",
-		provider: profile.provider,
-		avatar: profile.avatar,
-	};
-	users.push(newUser);
-	writeUsers(users);
-	setCurrentUser(newUser);
-	return newUser;
-}
-
-export function login(username: string, password: string): AuthUser {
-	const users = readUsers();
-	const user = users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
-	if (!user) throw new Error("Invalid credentials");
-	setCurrentUser(user);
-	return user;
-}
-
-export function logout() {
-	setCurrentUser(null);
-}
-
-export function isAdmin(user: AuthUser | null | undefined): boolean {
-	return !!user && user.role === "admin";
-}
-
-export function updateUserProfile(userId: string, payload: { username?: string; avatar?: string }): AuthUser | null {
-	const users = readUsers();
-	const target = users.find((u) => u.id === userId);
-	if (!target) return null;
-
-	const updated: AuthUser = {
-		...target,
-		username: payload.username?.trim() ? payload.username.trim() : target.username,
-		avatar: payload.avatar?.trim() ? payload.avatar.trim() : target.avatar,
-	};
-
-	writeUsers(users.map((u) => (u.id === userId ? updated : u)));
-	setCurrentUser(updated);
-	return updated;
 }

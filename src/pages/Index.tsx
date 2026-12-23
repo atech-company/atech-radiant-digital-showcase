@@ -5,6 +5,7 @@ import ServicesSection from '@/components/ServicesSection';
 import ProjectsSection from '@/components/ProjectsSection';
 import TestimonialsSection from '@/components/TestimonialsSection';
 import ContactCTA from '@/components/ContactCTA';
+import WorkProcess from '@/components/WorkProcess';
 import Footer from '@/components/Footer';
 import SeoHead from '@/components/SeoHead';
 import SeoHomeIntro from '@/components/SeoHomeIntro';
@@ -40,6 +41,7 @@ const Index = () => {
         <Hero />
         <ProjectsSection />
         <ServicesSection />
+        <WorkProcess />
         <SeoHomeIntro />
         <AboutSection />
         <TestimonialsSection />

@@ -73,7 +73,9 @@ const Footer = () => {
           <p>© {new Date().getFullYear()} A TECH. All rights reserved.</p>
           <div className="flex flex-wrap gap-5">
             <Link to="/login" className="hover:text-foreground">Client login</Link>
-            <Link to="/contact" className="hover:text-foreground">Contact</Link>
+            <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
+            <Link to="/terms" className="hover:text-foreground">Terms</Link>
+            <Link to="/cookies" className="hover:text-foreground">Cookies</Link>
           </div>
         </div>
       </div>
