@@ -7,7 +7,6 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Index from './pages/Index';
 import { AuthProvider } from '@/hooks/use-auth';
 import WhatsAppFloatingButton from '@/components/WhatsAppFloatingButton';
-import SmoothScroll from '@/components/SmoothScroll';
 
 const About = lazy(() => import('./pages/About'));
 const Projects = lazy(() => import('./pages/Projects'));
@@ -72,7 +71,6 @@ const App = () => (
       <Toaster />
       <Sonner />
       <AuthProvider>
-        <SmoothScroll />
         <BrowserRouter>
           <Suspense fallback={<PageLoader />}>
             <Routes>
