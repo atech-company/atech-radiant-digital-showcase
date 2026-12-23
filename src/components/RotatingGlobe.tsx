@@ -10,6 +10,8 @@ const RotatingGlobe = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
+  const [fallback, setFallback] = useState(false);
+  const [angle, setAngle] = useState(0);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -33,13 +35,14 @@ const RotatingGlobe = () => {
       const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
       camera.position.z = 3.15;
 
-      const renderer = new THREE.WebGLRenderer({
+      let renderer: THREE.WebGLRenderer;
+      try { renderer = new THREE.WebGLRenderer({
         canvas,
         alpha: true,
         antialias: window.innerWidth > 640,
-        powerPreference: 'high-performance',
-      });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        powerPreference: window.innerWidth < 768 ? 'low-power' : 'high-performance',
+      }); } catch { setFallback(true); return; }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1 : 1.5));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
 
       const globe = new THREE.Group();
@@ -200,7 +203,8 @@ const RotatingGlobe = () => {
         labelContext.strokeStyle = 'rgba(116, 224, 186, 0.9)';
         labelContext.lineWidth = 5;
         labelContext.beginPath();
-        labelContext.roundRect(8, 8, 496, 134, 67);
+        if (typeof labelContext.roundRect === 'function') labelContext.roundRect(8, 8, 496, 134, 67);
+        else labelContext.rect(8, 8, 496, 134);
         labelContext.fill();
         labelContext.stroke();
         labelContext.fillStyle = '#74e0ba';
@@ -252,7 +256,7 @@ const RotatingGlobe = () => {
 
       const resize = () => {
         const rect = host.getBoundingClientRect();
-        const size = Math.max(rect.width, 280);
+        const size = Math.max(rect.width, 1);
         renderer.setSize(size, size, false);
         camera.aspect = 1;
         camera.updateProjectionMatrix();
@@ -265,7 +269,7 @@ const RotatingGlobe = () => {
       const onPointerDown = (event: PointerEvent) => {
         dragging = true;
         previousX = event.clientX;
-        canvas.setPointerCapture(event.pointerId);
+        try { canvas.setPointerCapture(event.pointerId); } catch { /* Older touch browsers */ }
       };
       const onPointerMove = (event: PointerEvent) => {
         if (!dragging) return;
@@ -348,7 +352,19 @@ const RotatingGlobe = () => {
     <div ref={hostRef} className="relative aspect-square w-full" aria-label="Interactive Three.js Earth showing A TECH in Beirut and worldwide delivery">
       <div className="absolute inset-[10%] rounded-full border border-primary/15 bg-primary/[0.035] shadow-[0_0_100px_hsl(216_100%_68%/0.12)]" aria-hidden="true" />
       <div className={`absolute inset-[14%] rounded-full bg-[radial-gradient(circle_at_35%_30%,hsl(216_100%_68%/0.16),hsl(222_47%_7%/0.15)_55%,transparent_72%)] transition-opacity duration-500 ${ready ? 'opacity-0' : 'opacity-100'}`} aria-hidden="true" />
-      <canvas ref={canvasRef} className="relative h-full w-full cursor-grab touch-none active:cursor-grabbing" />
+      {fallback && <div className="absolute inset-[12%] overflow-hidden rounded-full border border-primary/40 bg-[#0a1830] cursor-grab touch-pan-y" onPointerMove={event => { if (event.buttons || event.pointerType === 'touch') setAngle(a => a + event.movementX); }}>
+        <svg viewBox="0 0 200 200" className="h-full w-full" aria-hidden="true">
+          <g fill="none" stroke="#78a9ff" opacity=".4">
+            {[25,55,85].map(rx => <ellipse key={rx} cx="100" cy="100" rx={rx} ry="98" transform={'rotate('+angle+' 100 100)'}/>)}
+            {[40,70,100,130,160].map(y => <ellipse key={y} cx="100" cy={y} rx={Math.sqrt(9801-(y-100)**2)} ry="12"/>)}
+          </g>
+          <g fill="#74e0ba" opacity=".85" transform={'rotate('+angle+' 100 100)'}>
+            <path d="M25 55L49 32 76 42 81 63 65 78 53 102 38 83Z M67 106L88 111 91 132 76 169 66 144Z M99 55L124 34 163 47 178 69 151 91 126 77 119 100 99 85Z M103 92L129 99 125 128 111 151 99 125Z M149 137L173 130 181 149 157 159Z"/>
+          </g>
+          <circle cx="123" cy="79" r="4" fill="#ff7b57"/>
+        </svg>
+      </div>}
+      <canvas ref={canvasRef} className={fallback ? "invisible relative h-full w-full pointer-events-none" : "relative h-full w-full cursor-grab touch-pan-y active:cursor-grabbing"} />
       <div className="pointer-events-none absolute left-[10%] top-[22%] rounded-full border border-secondary/30 bg-background/85 px-3 py-2 text-xs font-semibold text-secondary shadow-xl backdrop-blur">
         Beirut · A TECH
       </div>
