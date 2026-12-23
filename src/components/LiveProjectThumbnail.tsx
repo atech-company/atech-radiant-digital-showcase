@@ -92,18 +92,18 @@ const LiveProjectThumbnail = ({ title, websiteUrl, cover, className }: LiveProje
 
   return (
     <div
+      ref={stageRef}
       className={cn('relative aspect-[16/10] overflow-hidden bg-[#edf0f5]', className)}
       aria-label={previewUrl ? `Live preview of ${title}` : `Preview image of ${title}`}
     >
       {cover ? (
-        <div ref={stageRef} className="absolute inset-0 overflow-hidden">
+        <div className="absolute inset-0 overflow-hidden">
           <img
             src={cover}
             alt=""
             className="h-full w-full object-cover"
             loading="lazy"
           />
-          {livePreview}
         </div>
       ) : (
         <div
@@ -112,31 +112,13 @@ const LiveProjectThumbnail = ({ title, websiteUrl, cover, className }: LiveProje
         >
           <div className="absolute -bottom-16 -right-8 h-56 w-56 rounded-full border border-white/15 bg-white/[0.05]" />
           <div className="absolute -bottom-8 right-24 h-32 w-32 rounded-full border border-white/10" />
-          <div className="absolute inset-x-[9%] bottom-[10%] top-[18%] overflow-hidden rounded-t-2xl border border-white/15 bg-[#0b1020]/85 shadow-2xl">
-            <div className="flex h-8 items-center gap-1.5 border-b border-white/10 px-3">
-              <span className="h-2 w-2 rounded-full bg-[#f0a6b7]" />
-              <span className="h-2 w-2 rounded-full bg-[#f7c56d]" />
-              <span className="h-2 w-2 rounded-full bg-[#72d5ff]" />
-              <span className="ml-3 h-2 w-2/5 rounded-full bg-white/10" />
-            </div>
-            <div ref={stageRef} className="relative h-[calc(100%_-_2rem)] overflow-hidden">
-              <div className="grid h-full grid-cols-[1.15fr_0.85fr] gap-4 p-5">
-                <div className="flex flex-col justify-center">
-                  <span className="h-2 w-14 rounded-full" style={{ backgroundColor: palette[2] }} />
-                  <p className="mt-3 max-w-[15rem] text-lg font-semibold leading-tight text-white sm:text-xl">{title}</p>
-                  <span className="mt-4 h-2 w-4/5 rounded-full bg-white/10" />
-                  <span className="mt-2 h-2 w-3/5 rounded-full bg-white/10" />
-                </div>
-                <div className="relative flex items-center justify-center">
-                  <div className="h-20 w-full rounded-xl border border-white/10 bg-white/[0.07] shadow-inner" />
-                  <div className="absolute bottom-3 right-2 h-12 w-3/4 rounded-lg border border-white/10 bg-white/[0.09] backdrop-blur" />
-                </div>
-              </div>
-              {livePreview}
-            </div>
+          <div className="absolute inset-0 flex items-center justify-center p-8 text-center">
+            <p className="max-w-sm text-2xl font-semibold leading-tight text-white">{title}</p>
           </div>
         </div>
       )}
+
+      {livePreview}
 
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-3">
         <span className={cn(
