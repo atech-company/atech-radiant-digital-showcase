@@ -66,7 +66,7 @@ const ChatbotWidget = () => {
     () => threads.find((thread) => thread.id === activeThreadId) ?? null,
     [threads, activeThreadId],
   );
-  const messages = activeThread?.messages ?? [];
+  const messages = useMemo(() => activeThread?.messages ?? [], [activeThread]);
 
   useEffect(() => {
     if (!storageKey) {
@@ -103,6 +103,19 @@ const ChatbotWidget = () => {
     if (!open) return;
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages, open]);
+
+  useEffect(() => {
+    const close = () => setOpen(false);
+    window.addEventListener('atech:close-ai', close);
+    return () => window.removeEventListener('atech:close-ai', close);
+  }, []);
+
+  const togglePanel = () => {
+    setOpen((current) => {
+      if (!current) window.dispatchEvent(new Event('atech:close-whatsapp'));
+      return !current;
+    });
+  };
 
   const send = async () => {
     const text = input.trim();
@@ -244,7 +257,7 @@ const ChatbotWidget = () => {
   return (
     <>
       {open && (
-        <div className="fixed bottom-24 right-5 z-50 w-[400px] max-w-[calc(100vw-2rem)] rounded-2xl border border-border/70 bg-background/95 backdrop-blur-2xl shadow-[0_20px_60px_-20px_rgba(0,0,0,0.45)]">
+        <div className="fixed bottom-40 right-5 z-50 w-[400px] max-w-[calc(100vw-2rem)] rounded-2xl border border-border/70 bg-background/95 backdrop-blur-2xl shadow-[0_20px_60px_-20px_rgba(0,0,0,0.45)]">
           <div className="flex items-center justify-between p-3 border-b border-border">
             <div className="flex items-center gap-2">
               <div className="h-8 w-8 rounded-full bg-gradient-to-r from-primary to-secondary/80 flex items-center justify-center">
@@ -360,7 +373,7 @@ const ChatbotWidget = () => {
 
       <Button
         className="fixed bottom-5 right-5 z-50 h-14 w-14 rounded-full border border-white/15 bg-card p-0 text-primary shadow-lg hover:bg-muted"
-        onClick={() => setOpen((v) => !v)}
+        onClick={togglePanel}
         aria-label="Open A TECH chat"
       >
         <MessageCircle className="h-6 w-6" />

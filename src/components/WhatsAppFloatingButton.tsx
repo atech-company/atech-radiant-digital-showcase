@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 const WHATSAPP_NUMBER = "96176349746";
 
@@ -11,8 +11,21 @@ const WhatsAppFloatingButton = () => {
     return `https://wa.me/${WHATSAPP_NUMBER}${text ? `?text=${text}` : ""}`;
   }, [message]);
 
+  useEffect(() => {
+    const close = () => setOpen(false);
+    window.addEventListener("atech:close-whatsapp", close);
+    return () => window.removeEventListener("atech:close-whatsapp", close);
+  }, []);
+
+  const togglePanel = () => {
+    setOpen((current) => {
+      if (!current) window.dispatchEvent(new Event("atech:close-ai"));
+      return !current;
+    });
+  };
+
   return (
-    <div className="fixed bottom-5 right-24 z-50">
+    <div className="fixed bottom-24 right-5 z-50">
       {open ? (
         <div className="mb-3 w-[320px] max-w-[calc(100vw-2.5rem)] rounded-2xl border border-green-400/30 bg-background/95 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.45)] backdrop-blur-xl">
           <div className="flex items-center justify-between rounded-t-2xl bg-green-500/10 px-4 py-3">
@@ -55,7 +68,7 @@ const WhatsAppFloatingButton = () => {
 
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={togglePanel}
         className="h-14 w-14 rounded-full bg-green-500 text-white flex items-center justify-center shadow-lg transition-colors hover:bg-green-600 ring-1 ring-green-300/40"
         aria-label="Toggle WhatsApp mini chat"
         title="WhatsApp Chat"
