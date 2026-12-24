@@ -1,7 +1,7 @@
 export const SITE_URL = "https://atechleb.com";
 export const SITE_NAME = "A TECH";
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/logo.png`;
-export const COMPANY_EMAIL = "atech@atechleb.com";
+export const COMPANY_EMAIL = "support@atechleb.com";
 export const COMPANY_PHONE = "+96176349746";
 
 export type SeoMeta = {
