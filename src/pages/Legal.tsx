@@ -52,7 +52,7 @@ const Legal = ({ document }: { document: LegalDocument }) => {
         <div className="site-container grid gap-12 lg:grid-cols-[0.3fr_0.7fr]">
           <aside className="lg:sticky lg:top-28 lg:self-start">
             <p className="text-sm font-semibold uppercase tracking-[0.14em] text-secondary">Effective upon publication</p>
-            <p className="mt-4 leading-7 text-muted-foreground">Questions about these policies can be sent to <a className="text-foreground hover:text-primary" href="mailto:atech@atechleb.com">atech@atechleb.com</a>.</p>
+            <p className="mt-4 leading-7 text-muted-foreground">Questions about these policies can be sent to <a className="text-foreground hover:text-primary" href="mailto:support@atechleb.com">support@atechleb.com</a>.</p>
             <div className="mt-7 flex flex-col items-start gap-3 text-sm">
               {(['privacy', 'terms', 'cookies'] as const).filter((item) => item !== document).map((item) => <Link key={item} to={`/${item}`} className="text-muted-foreground hover:text-foreground">{documents[item].title}</Link>)}
             </div>
