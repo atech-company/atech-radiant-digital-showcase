@@ -2,11 +2,12 @@ import { Button } from '@/components/ui/button';
 import { Mail, MessageCircle, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useHomeContent } from '@/hooks/use-content';
+import { COMPANY_EMAIL } from '@/lib/seo';
 
 const ContactCTA = () => {
   const { data: home } = useHomeContent();
   const phone = String((home as Record<string, unknown>)?.contactPhone ?? '+961 76 349 746');
-  const email = String((home as Record<string, unknown>)?.contactEmail ?? 'support@atechleb.com');
+  const email = COMPANY_EMAIL;
   const whatsapp = String((home as Record<string, unknown>)?.contactWhatsapp ?? '96176349746').replace(/[^0-9]/g, '');
 
   return (
@@ -35,8 +36,8 @@ const ContactCTA = () => {
 
             <div className="grid gap-3">
               <a href={`mailto:${email}`} className="flex items-center gap-4 rounded-2xl border border-background/15 bg-background/10 p-4 transition-colors hover:bg-background/15">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-background text-foreground"><Mail className="h-5 w-5" /></span>
-                <span><span className="block text-sm opacity-65">Email</span><span className="font-semibold">{email}</span></span>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-background text-foreground"><Mail className="h-5 w-5" /></span>
+                <span className="min-w-0"><span className="block text-sm opacity-65">Email</span><span className="break-all font-semibold">{email}</span></span>
               </a>
               <a href={`tel:${phone.replace(/[^+0-9]/g, '')}`} className="flex items-center gap-4 rounded-2xl border border-background/15 bg-background/10 p-4 transition-colors hover:bg-background/15">
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-background text-foreground"><Phone className="h-5 w-5" /></span>
