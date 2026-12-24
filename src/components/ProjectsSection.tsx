@@ -60,7 +60,7 @@ const ProjectsSection = () => {
             {projects.slice(0, 4).map((project, index) => (
               <article
                 key={project.slug}
-                className={`group min-w-[86vw] snap-center overflow-hidden rounded-[1.5rem] border border-white/10 bg-card/70 shadow-xl shadow-black/10 sm:min-w-[68vw] lg:min-w-0 ${index === 0 ? 'lg:col-span-2 lg:grid lg:grid-cols-[1.15fr_0.85fr]' : ''}`}
+                className={`group w-[86vw] min-w-0 shrink-0 snap-center overflow-hidden rounded-[1.5rem] border border-white/10 bg-card/70 lg:shadow-xl lg:shadow-black/10 sm:w-[68vw] lg:w-auto lg:min-w-0 ${index === 0 ? 'lg:col-span-2 lg:grid lg:grid-cols-[1.15fr_0.85fr]' : ''}`}
               >
                 <Link to={`/projects/${project.slug}`} className="block overflow-hidden" aria-label={`View ${project.title} project`}>
                   <LiveProjectThumbnail
@@ -68,7 +68,7 @@ const ProjectsSection = () => {
                     websiteUrl={project.websiteUrl}
                     cover={project.cover}
                     enableLiveFrame
-                    className={`rounded-none transition-transform duration-500 group-hover:scale-[1.015] ${index === 0 ? 'lg:min-h-[360px]' : ''}`}
+                    className={`rounded-none  ${index === 0 ? 'lg:min-h-[360px]' : ''}`}
                   />
                 </Link>
                 <div className="flex flex-col justify-center p-7 md:p-10">
@@ -76,13 +76,13 @@ const ProjectsSection = () => {
                   <Link to={`/projects/${project.slug}`} className="mt-4 block">
                     <h3 className="text-3xl font-semibold transition-colors hover:text-primary md:text-4xl">{project.title}</h3>
                   </Link>
-                  <p className="mt-4 leading-7 text-muted-foreground">{project.summary}</p>
+                  <p className="mt-4 line-clamp-4 leading-7 text-muted-foreground">{project.summary.replace(/[#*_`]+/g, '').trim()}</p>
                   {project.websiteUrl && <div className="mt-7"><ProjectVisitButton url={project.websiteUrl} /></div>}
                 </div>
               </article>
             ))}
             </div>
-            <div className="pointer-events-none absolute inset-y-10 right-[-1px] w-8 bg-gradient-to-l from-background to-transparent lg:hidden" aria-hidden="true" />
+
           </div>
         ) : (
           <div className="grid gap-5 lg:grid-cols-3">
