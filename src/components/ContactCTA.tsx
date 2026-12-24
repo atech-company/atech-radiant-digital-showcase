@@ -6,7 +6,7 @@ import { useHomeContent } from '@/hooks/use-content';
 const ContactCTA = () => {
   const { data: home } = useHomeContent();
   const phone = String((home as Record<string, unknown>)?.contactPhone ?? '+961 76 349 746');
-  const email = String((home as Record<string, unknown>)?.contactEmail ?? 'atech@atechleb.com');
+  const email = String((home as Record<string, unknown>)?.contactEmail ?? 'support@atechleb.com');
   const whatsapp = String((home as Record<string, unknown>)?.contactWhatsapp ?? '96176349746').replace(/[^0-9]/g, '');
 
   return (
