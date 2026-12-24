@@ -62,8 +62,10 @@ const LiveProjectThumbnail = ({ title, websiteUrl, cover, className, enableLiveF
     const stage = stageRef.current;
     if (!stage || (cover && !enableLiveFrame) || !previewUrl) return;
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) { setVisible(true); observer.disconnect(); }
-    });
+      const active = entry.isIntersecting && entry.intersectionRatio >= 0.6;
+      setVisible(active);
+      if (!active) setLoaded(false);
+    }, { threshold: [0, 0.6] });
     observer.observe(stage);
     return () => observer.disconnect();
   }, [cover, previewUrl, enableLiveFrame]);
@@ -119,9 +121,9 @@ const LiveProjectThumbnail = ({ title, websiteUrl, cover, className, enableLiveF
 
       {livePreview}
 
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-3">
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-1 p-2">
         <span className={cn(
-          'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold shadow-sm backdrop-blur-md',
+          'inline-flex items-center gap-1 rounded-full border px-2 py-1 text-xs font-semibold ',
           previewUrl
             ? 'border-accent/25 bg-background/85 text-accent'
             : 'border-white/15 bg-background/75 text-foreground'
@@ -130,15 +132,15 @@ const LiveProjectThumbnail = ({ title, websiteUrl, cover, className, enableLiveF
           {previewUrl ? 'Live website' : 'Project preview'}
         </span>
         {previewUrl && (
-          <span className="rounded-full border border-white/15 bg-background/80 px-2.5 py-1 text-[11px] text-muted-foreground shadow-sm backdrop-blur-md">
-            Open project to explore
+          <span className="rounded-full border border-white/15 bg-background/80 px-2.5 py-1 text-[11px] text-muted-foreground ">
+            Explore
           </span>
         )}
       </div>
 
       {previewUrl && (!cover || enableLiveFrame) && visible && !loaded && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="rounded-full border border-white/15 bg-background/55 p-2 shadow-lg backdrop-blur-md">
+          <div className="rounded-full border border-white/15 bg-background/55 p-2 ">
             <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/20 border-t-primary" />
           </div>
         </div>
