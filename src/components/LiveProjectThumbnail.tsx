@@ -7,6 +7,7 @@ type LiveProjectThumbnailProps = {
   websiteUrl?: string;
   cover?: string;
   className?: string;
+  enableLiveFrame?: boolean;
 };
 
 const PREVIEW_WIDTH = 1280;
@@ -25,7 +26,7 @@ const normalizeUrl = (value?: string) => {
   return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
 };
 
-const LiveProjectThumbnail = ({ title, websiteUrl, cover, className }: LiveProjectThumbnailProps) => {
+const LiveProjectThumbnail = ({ title, websiteUrl, cover, className, enableLiveFrame = false }: LiveProjectThumbnailProps) => {
   const stageRef = useRef<HTMLDivElement>(null);
   const [loaded, setLoaded] = useState(false);
   const [frame, setFrame] = useState({ scale: 0.25, x: 0, y: 0 });
@@ -59,15 +60,15 @@ const LiveProjectThumbnail = ({ title, websiteUrl, cover, className }: LiveProje
 
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage || cover || !previewUrl) return;
+    if (!stage || (cover && !enableLiveFrame) || !previewUrl) return;
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) { setVisible(true); observer.disconnect(); }
     });
     observer.observe(stage);
     return () => observer.disconnect();
-  }, [cover, previewUrl]);
+  }, [cover, previewUrl, enableLiveFrame]);
 
-  const livePreview = previewUrl && !cover && visible ? (
+  const livePreview = previewUrl && (!cover || enableLiveFrame) && visible ? (
     <iframe
       key={previewUrl}
       src={previewUrl}
@@ -135,7 +136,7 @@ const LiveProjectThumbnail = ({ title, websiteUrl, cover, className }: LiveProje
         )}
       </div>
 
-      {previewUrl && !cover && visible && !loaded && (
+      {previewUrl && (!cover || enableLiveFrame) && visible && !loaded && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="rounded-full border border-white/15 bg-background/55 p-2 shadow-lg backdrop-blur-md">
             <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/20 border-t-primary" />
