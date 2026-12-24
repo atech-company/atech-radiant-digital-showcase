@@ -67,6 +67,7 @@ const ProjectsSection = () => {
                     title={project.title}
                     websiteUrl={project.websiteUrl}
                     cover={project.cover}
+                    enableLiveFrame
                     className={`rounded-none transition-transform duration-500 group-hover:scale-[1.015] ${index === 0 ? 'lg:min-h-[360px]' : ''}`}
                   />
                 </Link>
