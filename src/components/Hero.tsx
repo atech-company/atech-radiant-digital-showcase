@@ -44,8 +44,7 @@ export const DeferredGlobe = () => {
           alt=""
           width={560}
           height={560}
-          loading="lazy"
-          decoding="async"
+          fetchPriority="high"
           className={`absolute inset-0 size-full transition-opacity duration-300 ${ready ? 'opacity-0' : 'opacity-100'}`}
         />
         {enabled && <Suspense fallback={null}><RotatingGlobe onReady={markReady} /></Suspense>}

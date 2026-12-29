@@ -1,12 +1,10 @@
-import { lazy, Suspense } from 'react';
 import Navigation from '@/components/Navigation';
 import Hero from '@/components/Hero';
+import HomeSections from '@/components/HomeSections';
+import Footer from '@/components/Footer';
 import SeoHead from '@/components/SeoHead';
 import { PAGE_SEO } from '@/lib/seo';
 import { faqSchema, localBusinessSchema, organizationSchema, websiteSchema } from '@/lib/schema';
-
-const HomeSections = lazy(() => import('@/components/HomeSections'));
-const Footer = lazy(() => import('@/components/Footer'));
 
 const Index = () => {
   const meta = PAGE_SEO.home;
@@ -35,9 +33,9 @@ const Index = () => {
       <Navigation />
       <main className="home-content">
         <Hero />
-        <Suspense fallback={<div className="min-h-[820px]" aria-hidden="true" />}><HomeSections /></Suspense>
+        <HomeSections />
       </main>
-      <Suspense fallback={null}><Footer /></Suspense>
+      <Footer />
     </div>
   );
 };
