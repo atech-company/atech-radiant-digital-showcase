@@ -61,7 +61,7 @@ const Navigation = () => {
       )}
     >
       <div className="site-container">
-        <div className="flex h-20 items-center justify-between">
+        <div className="flex h-16 items-center justify-between sm:h-20">
           <Link to="/" aria-label="A TECH home">
             <SiteLogo textClassName="text-xl font-semibold tracking-[-0.03em] text-foreground" />
           </Link>
@@ -106,7 +106,7 @@ const Navigation = () => {
 
           <button
             type="button"
-            className="rounded-full border border-white/10 p-2.5 text-foreground xl:hidden"
+            className="grid size-11 place-items-center rounded-full border border-white/10 text-foreground xl:hidden"
             onClick={() => setIsOpen((open) => !open)}
             aria-expanded={isOpen}
             aria-label={isOpen ? 'Close menu' : 'Open menu'}
@@ -116,13 +116,13 @@ const Navigation = () => {
         </div>
 
         {isOpen && (
-          <div className="border-t border-white/10 py-5 xl:hidden">
+          <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-white/10 py-3 sm:max-h-[calc(100dvh-5rem)] sm:py-5 xl:hidden">
             <div className="grid gap-1">
               {navItems.map((item) => (
                 <Link
                   key={item.name}
                   to={item.href}
-                  className="rounded-xl px-3 py-3 text-lg font-medium text-muted-foreground hover:bg-white/5 hover:text-foreground"
+                  className="rounded-xl px-3 py-2.5 text-base font-medium text-muted-foreground hover:bg-white/5 hover:text-foreground sm:py-3 sm:text-lg"
                 >
                   {item.name}
                 </Link>

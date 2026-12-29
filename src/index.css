@@ -2,6 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/bricolage-grotesque-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/dm-sans-latin.woff2") format("woff2");
+}
+
 @layer base {
   :root {
     --background: 222 47% 7%;
@@ -100,6 +116,11 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+@media (max-width: 639px) {
+  .home-content > .section-rule { padding-block: 3.5rem; }
+  .home-content .section-title { font-size: clamp(1.875rem, 8vw, 2.25rem); }
 }
 
 @supports (content-visibility: auto) {

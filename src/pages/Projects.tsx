@@ -55,13 +55,13 @@ const Projects = () => {
       />
       <Navigation />
       <main className="pt-16">
-        <div className="container mx-auto px-4 py-20">
-          <div className="text-center mb-10">
-            <p className="eyebrow mb-6">Work & possibilities</p>
-            <h1 className="text-4xl md:text-6xl font-bold mb-6">
+        <div className="site-container pb-20 pt-10 sm:pt-16 lg:pt-20">
+          <div className="mb-8 sm:mb-12 sm:text-center">
+            <p className="eyebrow mb-4 sm:mb-6">Work & possibilities</p>
+            <h1 className="mb-4 text-[clamp(2rem,8vw,3rem)] font-bold leading-[1.08] sm:mb-6 md:text-6xl">
               {String(merged.heroTitle ?? 'Digital work built for')} <span className="gradient-text">{String(merged.heroAccent ?? 'real use.')}</span>
             </h1>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+            <p className="max-w-3xl text-base leading-7 text-muted-foreground sm:mx-auto sm:text-xl sm:leading-8">
               {String(merged.heroDescription ?? 'Explore live commerce experiences, company websites, customer portals, and operational tools designed and delivered by A TECH.')}
             </p>
           </div>
@@ -84,26 +84,19 @@ const Projects = () => {
                 ))}
               </div>
             ) : (
-              <div>
-                <div className="mb-4 flex items-center gap-3 text-sm font-medium text-muted-foreground md:hidden">
-                  <span>Swipe to explore projects</span>
-                  <span className="h-px flex-1 bg-gradient-to-r from-primary/60 to-transparent" />
-                  <span aria-hidden="true" className="animate-pulse text-primary">•••</span>
-                </div>
-                <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3">
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
                 {projects.map((p) => (
-                  <Card key={p.slug} className="group flex h-full min-w-[86vw] snap-center flex-col overflow-hidden border-white/10 p-0 shadow-xl shadow-black/10 transition-colors hover:border-primary/50 sm:min-w-[68vw] md:min-w-0">
+                  <Card key={p.slug} className="flex h-full min-w-0 flex-col overflow-hidden rounded-[1.5rem] border-white/10 p-0 shadow-xl shadow-black/10 transition-colors hover:border-primary/50">
                     <Link to={`/projects/${p.slug}`} className="block overflow-hidden" aria-label={`View ${p.title} project`}>
                       <LiveProjectThumbnail
                         title={p.title}
                         websiteUrl={p.websiteUrl}
                         cover={p.cover}
-                        className="rounded-none transition-transform duration-500 group-hover:scale-[1.015]"
                       />
                     </Link>
-                    <div className="flex flex-1 flex-col p-6">
+                    <div className="flex flex-1 flex-col p-5 md:p-6">
                       <Link to={`/projects/${p.slug}`} className="flex-1 block">
-                        <h3 className="text-xl font-bold mb-2 transition-colors hover:text-primary">{p.title}</h3>
+                        <h3 className="mb-2 break-words text-xl font-bold transition-colors hover:text-primary">{p.title}</h3>
                         <p className="text-muted-foreground text-sm mb-3">{p.summary}</p>
                       {p.tags && p.tags.length > 0 && (
                         <div className="flex flex-wrap gap-2">
@@ -130,7 +123,6 @@ const Projects = () => {
                     </div>
                   </Card>
                 ))}
-                </div>
               </div>
             )
           )}

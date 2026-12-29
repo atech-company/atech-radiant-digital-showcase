@@ -25,7 +25,7 @@ const WhatsAppFloatingButton = () => {
   };
 
   return (
-    <div className="fixed bottom-24 right-5 z-50">
+    <div className="fixed bottom-[calc(4.125rem+env(safe-area-inset-bottom))] right-3 z-50 flex flex-col items-end sm:bottom-24 sm:right-5">
       {open ? (
         <div className="mb-3 w-[320px] max-w-[calc(100vw-2.5rem)] rounded-2xl border border-green-400/30 bg-background/95 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.45)] backdrop-blur-xl">
           <div className="flex items-center justify-between rounded-t-2xl bg-green-500/10 px-4 py-3">
@@ -69,11 +69,11 @@ const WhatsAppFloatingButton = () => {
       <button
         type="button"
         onClick={togglePanel}
-        className="h-14 w-14 rounded-full bg-green-500 text-white flex items-center justify-center shadow-lg transition-colors hover:bg-green-600 ring-1 ring-green-300/40"
+        className="flex size-11 items-center justify-center rounded-full bg-green-500 text-white shadow-lg ring-1 ring-green-300/40 transition-colors hover:bg-green-600 sm:size-14"
         aria-label="Toggle WhatsApp mini chat"
         title="WhatsApp Chat"
       >
-        <svg viewBox="0 0 32 32" className="h-7 w-7" aria-hidden="true">
+        <svg viewBox="0 0 32 32" className="size-6 sm:size-7" aria-hidden="true">
           <path fill="currentColor" d="M16.004 3C8.832 3 3 8.832 3 16.004c0 2.286.595 4.516 1.728 6.483L3 29l6.73-1.696a12.95 12.95 0 0 0 6.274 1.61H16c7.172 0 13.004-5.832 13.004-13.004C29.004 8.832 23.176 3 16.004 3zm7.566 18.341c-.319.897-1.857 1.717-2.56 1.828-.656.103-1.486.146-2.4-.146-.553-.177-1.263-.412-2.185-.812-3.846-1.661-6.357-5.73-6.552-5.992-.185-.263-1.559-2.078-1.559-3.965 0-1.887.998-2.814 1.351-3.198.353-.383.77-.478 1.024-.478.258 0 .512.003.736.014.237.012.553-.09.863.647.319.752 1.083 2.596 1.177 2.784.098.188.161.408.031.659-.126.251-.188.408-.377.627-.189.219-.398.49-.567.658-.188.188-.384.392-.165.769.22.377.975 1.604 2.09 2.598 1.435 1.28 2.646 1.677 3.023 1.866.377.188.596.165.816-.094.219-.259.94-1.098 1.193-1.474.251-.377.502-.314.847-.188.345.126 2.185 1.03 2.56 1.219.377.188.627.282.722.439.094.158.094.91-.225 1.807z" />
         </svg>
       </button>

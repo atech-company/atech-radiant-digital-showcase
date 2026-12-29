@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MonitorUp } from 'lucide-react';
+import { getProjectWebsite, supportsLivePreview } from '@/lib/project-urls';
 import { cn } from '@/lib/utils';
 
 type LiveProjectThumbnailProps = {
@@ -11,139 +12,94 @@ type LiveProjectThumbnailProps = {
 
 const PREVIEW_WIDTH = 1280;
 const PREVIEW_HEIGHT = 800;
-const REFRESH_INTERVAL = 5 * 60 * 1000;
-const PREVIEW_PALETTES = [
-  ['#0f1830', '#5968f2', '#72d5ff'],
-  ['#18152b', '#b765d4', '#f3a6c4'],
-  ['#102122', '#28a686', '#a7edc9'],
-  ['#231815', '#dc704a', '#f7c56d'],
-] as const;
+const LivePreview = ({ src, title, loaded, onLoad }: { src: string; title: string; loaded: boolean; onLoad: (url?: string) => void }) => {
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0);
+  const [visible, setVisible] = useState(false);
 
-const normalizeUrl = (value?: string) => {
-  if (!value) return undefined;
-  const trimmed = value.trim();
-  if (!trimmed) return undefined;
-  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+
+    const resize = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      setScale(Math.min(width / PREVIEW_WIDTH, height / PREVIEW_HEIGHT));
+    });
+    const visibility = new IntersectionObserver(([entry]) => {
+      const inView = entry.intersectionRatio >= 0.35;
+      setVisible(inView);
+      if (!inView) onLoad();
+    }, { threshold: 0.35 });
+
+    resize.observe(viewport);
+    visibility.observe(viewport);
+    return () => {
+      resize.disconnect();
+      visibility.disconnect();
+    };
+  }, [onLoad]);
+
+  return (
+    <div ref={viewportRef} className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      {visible && scale > 0 && (
+        <iframe
+          src={src}
+          title={`${title} live website preview`}
+          tabIndex={-1}
+          sandbox="allow-scripts allow-same-origin allow-forms"
+          referrerPolicy="strict-origin-when-cross-origin"
+          onLoad={() => onLoad(src)}
+          className={cn('absolute left-1/2 top-1/2 origin-center border-0 bg-white transition-opacity duration-300', loaded ? 'opacity-100' : 'opacity-0')}
+          style={{
+            width: PREVIEW_WIDTH,
+            height: PREVIEW_HEIGHT,
+            transform: `translate(-50%, -50%) scale(${scale})`,
+          }}
+        />
+      )}
+    </div>
+  );
 };
 
 const LiveProjectThumbnail = ({ title, websiteUrl, cover, className }: LiveProjectThumbnailProps) => {
-  const stageRef = useRef<HTMLDivElement>(null);
-  const [loaded, setLoaded] = useState(false);
-  const [frame, setFrame] = useState({ scale: 0.25, x: 0, y: 0 });
-  const [refreshVersion, setRefreshVersion] = useState(0);
-  const previewUrl = useMemo(() => normalizeUrl(websiteUrl), [websiteUrl]);
-  const palette = useMemo(() => {
-    const index = Array.from(title).reduce((total, character) => total + character.charCodeAt(0), 0) % PREVIEW_PALETTES.length;
-    return PREVIEW_PALETTES[index];
-  }, [title]);
-
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
-
-    const updateFrame = () => {
-      const { width, height } = stage.getBoundingClientRect();
-      if (width <= 0 || height <= 0) return;
-      const scale = Math.max(width / PREVIEW_WIDTH, height / PREVIEW_HEIGHT);
-      setFrame({
-        scale,
-        x: (width - PREVIEW_WIDTH * scale) / 2,
-        y: (height - PREVIEW_HEIGHT * scale) / 2,
-      });
-    };
-    updateFrame();
-
-    const observer = new ResizeObserver(updateFrame);
-    observer.observe(stage);
-    return () => observer.disconnect();
-  }, [cover]);
-
-  useEffect(() => {
-    if (!previewUrl) return;
-    const interval = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        setLoaded(false);
-        setRefreshVersion((version) => version + 1);
-      }
-    }, REFRESH_INTERVAL);
-    return () => window.clearInterval(interval);
-  }, [previewUrl]);
-
-  const livePreview = previewUrl ? (
-    <iframe
-      key={refreshVersion}
-      src={previewUrl}
-      title={`${title} live website preview`}
-      className={cn('pointer-events-none absolute left-0 top-0 border-0 bg-white transition-opacity duration-500', loaded ? 'opacity-100' : 'opacity-0')}
-      style={{
-        width: `${PREVIEW_WIDTH}px`,
-        height: `${PREVIEW_HEIGHT}px`,
-        transform: `translate(${frame.x}px, ${frame.y}px) scale(${frame.scale})`,
-        transformOrigin: 'top left',
-      }}
-      loading="eager"
-      sandbox="allow-scripts allow-same-origin allow-forms"
-      referrerPolicy="strict-origin-when-cross-origin"
-      tabIndex={-1}
-      aria-hidden="true"
-      onLoad={() => setLoaded(true)}
-    />
-  ) : null;
+  const website = getProjectWebsite(websiteUrl);
+  const previewUrl = website && supportsLivePreview(website) ? website.href : undefined;
+  const [liveUrl, setLiveUrl] = useState<string>();
+  const isLive = Boolean(previewUrl && liveUrl === previewUrl);
+  const hostname = website?.hostname.replace(/^www\./, '');
 
   return (
-    <div
-      ref={stageRef}
-      className={cn('relative aspect-[16/10] overflow-hidden bg-[#edf0f5]', className)}
-      aria-label={previewUrl ? `Live preview of ${title}` : `Preview image of ${title}`}
-    >
-      {cover ? (
-        <div className="absolute inset-0 overflow-hidden">
+    <div className={cn('min-w-0 overflow-hidden border-b border-white/10 bg-[#101927]', className)}>
+      <div className="flex h-9 items-center gap-2.5 border-b border-white/10 bg-[#162131] px-3 text-[0.7rem] font-medium text-muted-foreground">
+        <MonitorUp className="size-3.5 shrink-0" aria-hidden="true" />
+        <span className="min-w-0 grow truncate">{hostname || 'Project preview'}</span>
+        {hostname && <span className={cn('shrink-0', isLive && 'text-accent')}>{isLive ? 'Live' : 'Preview'}</span>}
+      </div>
+      <div className="relative aspect-[16/10] overflow-hidden bg-[radial-gradient(ellipse_at_top_right,hsl(216_55%_23%),#101927_70%)]">
+        <div className="absolute inset-0 grid place-items-center p-6 text-center">
+          <span className="max-w-[24ch] break-words text-lg font-semibold text-foreground sm:text-xl">{title}</span>
+        </div>
+        {cover && (
           <img
+            key={cover}
             src={cover}
             alt=""
-            className="h-full w-full object-cover"
             loading="lazy"
+            decoding="async"
+            onError={(event) => { event.currentTarget.hidden = true; }}
+            className="absolute inset-0 size-full object-cover object-top"
           />
-        </div>
-      ) : (
-        <div
-          className="absolute inset-0 overflow-hidden"
-          style={{ background: `radial-gradient(circle at 78% 22%, ${palette[2]}55, transparent 30%), linear-gradient(135deg, ${palette[0]}, ${palette[1]} 115%)` }}
-        >
-          <div className="absolute -bottom-16 -right-8 h-56 w-56 rounded-full border border-white/15 bg-white/[0.05]" />
-          <div className="absolute -bottom-8 right-24 h-32 w-32 rounded-full border border-white/10" />
-          <div className="absolute inset-0 flex items-center justify-center p-8 text-center">
-            <p className="max-w-sm text-2xl font-semibold leading-tight text-white">{title}</p>
-          </div>
-        </div>
-      )}
-
-      {livePreview}
-
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-3">
-        <span className={cn(
-          'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold shadow-sm backdrop-blur-md',
-          previewUrl
-            ? 'border-accent/25 bg-background/85 text-accent'
-            : 'border-white/15 bg-background/75 text-foreground'
-        )}>
-          <MonitorUp className="h-3.5 w-3.5" />
-          {previewUrl ? 'Live website' : 'Project preview'}
-        </span>
+        )}
         {previewUrl && (
-          <span className="rounded-full border border-white/15 bg-background/80 px-2.5 py-1 text-[11px] text-muted-foreground shadow-sm backdrop-blur-md">
-            Auto-updating
-          </span>
+          <LivePreview
+            key={previewUrl}
+            src={previewUrl}
+            title={title}
+            loaded={isLive}
+            onLoad={setLiveUrl}
+          />
         )}
       </div>
-
-      {previewUrl && !loaded && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="rounded-full border border-white/15 bg-background/55 p-2 shadow-lg backdrop-blur-md">
-            <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/20 border-t-primary" />
-          </div>
-        </div>
-      )}
     </div>
   );
 };

@@ -3,12 +3,10 @@ import Footer from '@/components/Footer';
 import SeoHead from '@/components/SeoHead';
 import ContentPageHero from '@/components/ContentPageHero';
 import ContactCTA from '@/components/ContactCTA';
-import { lazy, Suspense } from 'react';
+import { DeferredGlobe } from '@/components/Hero';
 import { PAGE_SEO } from '@/lib/seo';
 import { breadcrumbSchema, organizationSchema } from '@/lib/schema';
 import { Check } from 'lucide-react';
-
-const RotatingGlobe = lazy(() => import('@/components/RotatingGlobe'));
 
 const values = [
   {
@@ -68,11 +66,7 @@ const About = () => (
                 We bring product thinking, interface design, and software engineering together so the result feels like one considered product—not a collection of disconnected decisions.
               </p>
             </div>
-            <div className="mx-auto w-full max-w-[590px]">
-              <Suspense fallback={<div className="aspect-square w-full rounded-full border border-primary/10 bg-primary/[0.035]" />}>
-                <RotatingGlobe />
-              </Suspense>
-            </div>
+            <DeferredGlobe />
           </div>
         </div>
       </section>

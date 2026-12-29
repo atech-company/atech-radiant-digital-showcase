@@ -11,5 +11,5 @@
   RewriteRule ^ - [L]
 
   # SPA fallback
-  RewriteRule ^ index.html [L]
+  RewriteRule ^ spa.html [L]
 </IfModule>

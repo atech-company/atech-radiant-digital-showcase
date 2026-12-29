@@ -1,16 +1,12 @@
+import { lazy, Suspense } from 'react';
 import Navigation from '@/components/Navigation';
 import Hero from '@/components/Hero';
-import AboutSection from '@/components/AboutSection';
-import ServicesSection from '@/components/ServicesSection';
-import ProjectsSection from '@/components/ProjectsSection';
-import TestimonialsSection from '@/components/TestimonialsSection';
-import ContactCTA from '@/components/ContactCTA';
-import WorkProcess from '@/components/WorkProcess';
-import Footer from '@/components/Footer';
 import SeoHead from '@/components/SeoHead';
-import SeoHomeIntro from '@/components/SeoHomeIntro';
 import { PAGE_SEO } from '@/lib/seo';
 import { faqSchema, localBusinessSchema, organizationSchema, websiteSchema } from '@/lib/schema';
+
+const HomeSections = lazy(() => import('@/components/HomeSections'));
+const Footer = lazy(() => import('@/components/Footer'));
 
 const Index = () => {
   const meta = PAGE_SEO.home;
@@ -37,17 +33,11 @@ const Index = () => {
         ]}
       />
       <Navigation />
-      <main>
+      <main className="home-content">
         <Hero />
-        <ProjectsSection />
-        <ServicesSection />
-        <WorkProcess />
-        <SeoHomeIntro />
-        <AboutSection />
-        <TestimonialsSection />
-        <ContactCTA />
+        <Suspense fallback={<div className="min-h-[820px]" aria-hidden="true" />}><HomeSections /></Suspense>
       </main>
-      <Footer />
+      <Suspense fallback={null}><Footer /></Suspense>
     </div>
   );
 };

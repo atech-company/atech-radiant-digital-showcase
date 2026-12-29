@@ -93,7 +93,7 @@ export type CmsPageContent = {
 const API_BASE_URL = resolveApiBaseUrl();
 
 async function fetchJson<T>(url: string, signal?: AbortSignal): Promise<T> {
-	const response = await fetch(url, { signal, headers: { "cache-control": "no-cache" } });
+	const response = await fetch(url, { signal, cache: "no-cache" });
 	if (!response.ok) {
 		throw new Error(`Request failed: ${response.status}`);
 	}
@@ -109,6 +109,13 @@ function toHomeContentFromPage(page: HomePageApiResponse): HomeContent {
 	}, {});
 
 	return merged as HomeContent;
+}
+
+export function getHomeContentSnapshot(snapshot?: string): HomeContent | undefined {
+	if (!snapshot && typeof document !== "undefined") {
+		snapshot = document.getElementById("home-content-snapshot")?.textContent ?? undefined;
+	}
+	if (snapshot) return toHomeContentFromPage(JSON.parse(snapshot) as HomePageApiResponse);
 }
 
 function toCmsPageContent(page: CmsPageContent): CmsPageContent {
@@ -127,7 +134,8 @@ export async function fetchHomeContent(signal?: AbortSignal): Promise<HomeConten
 			const page = await fetchJson<HomePageApiResponse>(`${API_BASE_URL}/api/v1/pages/home`, signal);
 			return toHomeContentFromPage(page);
 		} catch {
-			// Fallback keeps frontend running if backend is unavailable.
+			const snapshot = getHomeContentSnapshot();
+			if (snapshot) return snapshot;
 		}
 	}
 

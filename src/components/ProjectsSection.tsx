@@ -41,12 +41,12 @@ const ProjectsSection = () => {
   return (
     <section className="section-rule py-24 md:py-32">
       <div className="site-container">
-        <div className="mb-14 grid gap-7 lg:grid-cols-[1fr_0.7fr] lg:items-end">
+        <div className="mb-7 grid gap-3 sm:mb-12 sm:gap-6 lg:grid-cols-[1fr_0.7fr] lg:items-end">
           <div>
-            <p className="eyebrow mb-5">{projects.length ? 'Selected work' : 'What we can create together'}</p>
+            <p className="eyebrow mb-3 sm:mb-5">{projects.length ? 'Selected work' : 'What we can create together'}</p>
             <h2 className="section-title max-w-3xl">{title}</h2>
           </div>
-          <p className="max-w-xl text-lg leading-8 text-muted-foreground lg:justify-self-end">{description}</p>
+          <p className="max-w-xl text-base leading-7 text-muted-foreground sm:text-lg lg:justify-self-end">{description}</p>
         </div>
 
         {projects.length > 0 ? (
@@ -54,34 +54,31 @@ const ProjectsSection = () => {
             <div className="mb-4 flex items-center gap-3 text-sm font-medium text-muted-foreground lg:hidden">
               <span>Swipe through our work</span>
               <span className="h-px flex-1 bg-gradient-to-r from-primary/60 to-transparent" />
-              <span aria-hidden="true" className="animate-pulse text-primary">•••</span>
             </div>
-            <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:grid lg:grid-cols-2 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0">
+            <div className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:-mx-8 md:scroll-px-8 md:px-8 lg:mx-0 lg:grid lg:grid-cols-2 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0">
             {projects.slice(0, 4).map((project, index) => (
               <article
                 key={project.slug}
-                className={`group min-w-[86vw] snap-center overflow-hidden rounded-[1.5rem] border border-white/10 bg-card/70 shadow-xl shadow-black/10 sm:min-w-[68vw] lg:min-w-0 ${index === 0 ? 'lg:col-span-2 lg:grid lg:grid-cols-[1.15fr_0.85fr]' : ''}`}
+                className={`min-w-0 shrink-0 basis-[min(86vw,28rem)] snap-start overflow-hidden rounded-[1.5rem] border border-white/10 bg-card/70 lg:shadow-xl lg:shadow-black/10 ${index === 0 ? 'lg:col-span-2 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]' : ''}`}
               >
                 <Link to={`/projects/${project.slug}`} className="block overflow-hidden" aria-label={`View ${project.title} project`}>
                   <LiveProjectThumbnail
                     title={project.title}
                     websiteUrl={project.websiteUrl}
                     cover={project.cover}
-                    className={`rounded-none transition-transform duration-500 group-hover:scale-[1.015] ${index === 0 ? 'lg:min-h-[360px]' : ''}`}
                   />
                 </Link>
-                <div className="flex flex-col justify-center p-7 md:p-10">
+                <div className="flex min-w-0 flex-col justify-center p-5 sm:p-7 lg:p-9">
                   <p className="text-sm font-semibold uppercase tracking-[0.14em] text-secondary">{project.tags?.slice(0, 2).join(' · ') || 'A TECH project'}</p>
-                  <Link to={`/projects/${project.slug}`} className="mt-4 block">
-                    <h3 className="text-3xl font-semibold transition-colors hover:text-primary md:text-4xl">{project.title}</h3>
+                  <Link to={`/projects/${project.slug}`} className="mt-3 block">
+                    <h3 className="break-words text-2xl font-semibold transition-colors hover:text-primary md:text-4xl">{project.title}</h3>
                   </Link>
-                  <p className="mt-4 leading-7 text-muted-foreground">{project.summary}</p>
-                  {project.websiteUrl && <div className="mt-7"><ProjectVisitButton url={project.websiteUrl} /></div>}
+                  <p className="mt-3 line-clamp-4 leading-7 text-muted-foreground">{project.summary.replace(/[#*_`]+/g, '').trim()}</p>
+                  {project.websiteUrl && <div className="mt-5"><ProjectVisitButton url={project.websiteUrl} /></div>}
                 </div>
               </article>
             ))}
             </div>
-            <div className="pointer-events-none absolute inset-y-10 right-[-1px] w-8 bg-gradient-to-l from-background to-transparent lg:hidden" aria-hidden="true" />
           </div>
         ) : (
           <div className="grid gap-5 lg:grid-cols-3">

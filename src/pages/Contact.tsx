@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Mail, Phone, MapPin, MessageCircle, Clock, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { Toaster } from '@/components/ui/toaster';
 import { usePageContent } from '@/hooks/use-content';
 
 const Contact = () => {
@@ -357,6 +358,7 @@ const Contact = () => {
         </section>
       </main>
       <Footer />
+      <Toaster />
     </div>
   );
 };

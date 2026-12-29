@@ -1,9 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { Toaster } from '@/components/ui/toaster';
-import { Toaster as Sonner } from '@/components/ui/sonner';
-import { TooltipProvider } from '@/components/ui/tooltip';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { MessageCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
+import { Routes, Route } from 'react-router-dom';
 import Index from './pages/Index';
 import { AuthProvider } from '@/hooks/use-auth';
 import WhatsAppFloatingButton from '@/components/WhatsAppFloatingButton';
@@ -28,15 +27,6 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 const Legal = lazy(() => import('./pages/Legal'));
 const ChatbotWidget = lazy(() => import('@/components/ChatbotWidget'));
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 60_000,
-      refetchOnWindowFocus: false,
-    },
-  },
-});
-
 const PageLoader = () => (
   <div className="flex min-h-screen items-center justify-center bg-background" role="status" aria-label="Loading page">
     <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/10 border-t-primary" />
@@ -44,34 +34,45 @@ const PageLoader = () => (
 );
 
 const DeferredChatbot = () => {
-  const [enabled, setEnabled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [hasOpened, setHasOpened] = useState(false);
 
   useEffect(() => {
-    const idleWindow = window as Window & {
-      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    const task = idleWindow.requestIdleCallback
-      ? idleWindow.requestIdleCallback(() => setEnabled(true), { timeout: 2500 })
-      : window.setTimeout(() => setEnabled(true), 1800);
-
-    return () => {
-      if (idleWindow.cancelIdleCallback) idleWindow.cancelIdleCallback(task);
-      else window.clearTimeout(task);
-    };
+    const close = () => setOpen(false);
+    window.addEventListener('atech:close-ai', close);
+    return () => window.removeEventListener('atech:close-ai', close);
   }, []);
 
-  if (!enabled) return null;
-  return <Suspense fallback={null}><ChatbotWidget /></Suspense>;
+  const togglePanel = () => {
+    if (!open) {
+      setHasOpened(true);
+      window.dispatchEvent(new Event('atech:close-whatsapp'));
+    }
+    setOpen(!open);
+  };
+
+  return (
+    <>
+      {hasOpened && (
+        <Suspense fallback={open && <span className="fixed bottom-[calc(7.5rem+env(safe-area-inset-bottom))] right-3 z-50 rounded-lg bg-card px-4 py-3 text-sm sm:bottom-40 sm:right-5" role="status">Loading chat…</span>}>
+          <ChatbotWidget open={open} onClose={() => setOpen(false)} />
+        </Suspense>
+      )}
+      <Button
+        className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] right-3 z-50 size-11 rounded-full border border-white/15 bg-card p-0 text-primary shadow-lg hover:bg-muted sm:bottom-5 sm:right-5 sm:size-14"
+        onClick={togglePanel}
+        aria-label="Open A TECH chat"
+        aria-expanded={open}
+      >
+        <MessageCircle className="h-6 w-6" aria-hidden="true" />
+      </Button>
+    </>
+  );
 };
 
-const App = () => (
+const App = ({ queryClient }: { queryClient: QueryClient }) => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
       <AuthProvider>
-        <BrowserRouter>
           <Suspense fallback={<PageLoader />}>
             <Routes>
               <Route path="/" element={<Index />} />
@@ -102,9 +103,7 @@ const App = () => (
           </Suspense>
           <DeferredChatbot />
           <WhatsAppFloatingButton />
-        </BrowserRouter>
       </AuthProvider>
-    </TooltipProvider>
   </QueryClientProvider>
 );
 

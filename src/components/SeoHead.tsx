@@ -20,7 +20,8 @@ const SeoHead = ({
   const siteName = branding?.siteName?.trim() || SITE_NAME;
   const brandingImage = branding?.logo || branding?.favicon;
   const resolvedImage = image ?? (brandingImage ? absoluteUrl(brandingImage) : DEFAULT_OG_IMAGE);
-  const favicon = branding?.favicon || branding?.logo || "/logo.png";
+  const favicon = branding?.favicon || branding?.logo || "/favicon-64.png";
+  const touchIcon = branding?.favicon || branding?.logo || "/logo.png";
   const canonical = absoluteUrl(path);
   const fullTitle = buildTitle(title, siteName);
   const robots = noindex ? "noindex, nofollow" : "index, follow";
@@ -39,8 +40,8 @@ const SeoHead = ({
       {keywords.length > 0 && <meta name="keywords" content={keywords.join(", ")} />}
       <meta name="robots" content={robots} />
       <link rel="canonical" href={canonical} />
-      <link rel="icon" href={favicon.startsWith("http") ? favicon : absoluteUrl(favicon)} />
-      <link rel="apple-touch-icon" href={favicon.startsWith("http") ? favicon : absoluteUrl(favicon)} />
+      <link rel="icon" href={favicon} />
+      <link rel="apple-touch-icon" href={touchIcon} />
 
       <meta property="og:site_name" content={siteName} />
       <meta property="og:title" content={fullTitle} />

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Download, MessageCircle, Pencil, Plus, Sparkles, Trash2, X } from 'lucide-react';
+import { Download, Pencil, Plus, Sparkles, Trash2, X } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { Link } from 'react-router-dom';
 
@@ -49,10 +49,9 @@ const renderMarkdownToHtml = (text: string): string => {
     .replace(/\n/g, '<br />');
 };
 
-const ChatbotWidget = () => {
+const ChatbotWidget = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
   const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ?? 'http://127.0.0.1:8000';
   const { user } = useAuth();
-  const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [input, setInput] = useState('');
   const [typingText, setTypingText] = useState<string | null>(null);
@@ -103,19 +102,6 @@ const ChatbotWidget = () => {
     if (!open) return;
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages, open]);
-
-  useEffect(() => {
-    const close = () => setOpen(false);
-    window.addEventListener('atech:close-ai', close);
-    return () => window.removeEventListener('atech:close-ai', close);
-  }, []);
-
-  const togglePanel = () => {
-    setOpen((current) => {
-      if (!current) window.dispatchEvent(new Event('atech:close-whatsapp'));
-      return !current;
-    });
-  };
 
   const send = async () => {
     const text = input.trim();
@@ -257,7 +243,7 @@ const ChatbotWidget = () => {
   return (
     <>
       {open && (
-        <div className="fixed bottom-40 right-5 z-50 w-[400px] max-w-[calc(100vw-2rem)] rounded-2xl border border-border/70 bg-background/95 backdrop-blur-2xl shadow-[0_20px_60px_-20px_rgba(0,0,0,0.45)]">
+        <div className="fixed bottom-[calc(7.5rem+env(safe-area-inset-bottom))] right-3 z-50 max-h-[calc(100dvh-8.5rem-env(safe-area-inset-bottom))] w-[400px] max-w-[calc(100vw-1.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-border/70 bg-background/95 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.45)] backdrop-blur-2xl sm:bottom-40 sm:right-5 sm:max-h-[calc(100dvh-11rem)]">
           <div className="flex items-center justify-between p-3 border-b border-border">
             <div className="flex items-center gap-2">
               <div className="h-8 w-8 rounded-full bg-gradient-to-r from-primary to-secondary/80 flex items-center justify-center">
@@ -278,19 +264,19 @@ const ChatbotWidget = () => {
                   <Trash2 className="h-4 w-4" />
                 </button>
               )}
-              <button onClick={() => setOpen(false)} className="p-2 rounded-md hover:bg-muted"><X className="h-4 w-4" /></button>
+              <button onClick={onClose} aria-label="Close A TECH chat" className="p-2 rounded-md hover:bg-muted"><X className="h-4 w-4" /></button>
             </div>
           </div>
           {!user ? (
             <div className="p-6 text-center space-y-3">
               <p className="text-sm text-muted-foreground">Sign in to use your personal AI assistant and save chat history.</p>
               <Button asChild className="w-full">
-                <Link to="/login" onClick={() => setOpen(false)}>Sign In to Continue</Link>
+                <Link to="/login" onClick={onClose}>Sign In to Continue</Link>
               </Button>
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-[138px_1fr] h-[26rem]">
+              <div className="grid h-[26rem] grid-cols-[minmax(0,27%)_minmax(0,1fr)] sm:grid-cols-[138px_minmax(0,1fr)]">
                 <div className="border-r border-border/60 p-2 space-y-2 overflow-y-auto bg-muted/20">
                   <Button size="sm" className="w-full h-8" onClick={createNewChat}>
                     <Plus className="h-3.5 w-3.5 mr-1" /> New
@@ -371,13 +357,6 @@ const ChatbotWidget = () => {
         </div>
       )}
 
-      <Button
-        className="fixed bottom-5 right-5 z-50 h-14 w-14 rounded-full border border-white/15 bg-card p-0 text-primary shadow-lg hover:bg-muted"
-        onClick={togglePanel}
-        aria-label="Open A TECH chat"
-      >
-        <MessageCircle className="h-6 w-6" />
-      </Button>
     </>
   );
 };

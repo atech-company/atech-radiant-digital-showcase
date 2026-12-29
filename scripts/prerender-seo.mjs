@@ -5,6 +5,7 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import { createServer, loadEnv } from "vite";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.join(__dirname, "..", "dist");
@@ -120,12 +121,14 @@ function injectPageMeta(html, page) {
 }
 
 const templatePath = path.join(distDir, "index.html");
+const spaPath = path.join(distDir, "spa.html");
 if (!fs.existsSync(templatePath)) {
   console.error("dist/index.html not found. Run vite build first.");
   process.exit(1);
 }
 
-const template = fs.readFileSync(templatePath, "utf8");
+const template = fs.readFileSync(fs.existsSync(spaPath) ? spaPath : templatePath, "utf8");
+fs.writeFileSync(spaPath, template);
 
 for (const page of MAIN_PAGES) {
   const pageDir = path.join(distDir, page.segment);
@@ -133,6 +136,43 @@ for (const page of MAIN_PAGES) {
   const html = injectPageMeta(template, page);
   fs.writeFileSync(path.join(pageDir, "index.html"), html);
   console.log(`Prerendered SEO: ${page.path}`);
+}
+
+// Give the homepage its first CMS content before the browser makes live API requests.
+const env = loadEnv("production", path.dirname(distDir), "VITE_");
+const apiBase = (env.VITE_API_BASE_URL || "https://admin.atechleb.com").replace(/\/$/, "");
+const fallback = JSON.parse(fs.readFileSync(path.join(distDir, "content", "home.json"), "utf8"));
+let homeSnapshot = { sections: [{ payload: fallback }] };
+try {
+  const response = await fetch(`${apiBase}/api/v1/pages/home`, { signal: AbortSignal.timeout(2500) });
+  if (response.ok) {
+    const page = await response.json();
+    if (Array.isArray(page.sections) && page.sections.length > 0) homeSnapshot = { sections: page.sections };
+  }
+} catch {
+  // Offline builds use the same fallback content as the browser.
+}
+const safeSnapshot = JSON.stringify(homeSnapshot).replace(/</g, "\\u003c");
+process.env.NODE_ENV ||= "production";
+const vite = await createServer({
+  configFile: false,
+  mode: "production",
+  root: path.dirname(distDir),
+  resolve: { alias: { "@": path.join(path.dirname(distDir), "src") } },
+  esbuild: { jsx: "automatic", jsxDev: false },
+  optimizeDeps: { noDiscovery: true, include: [] },
+  server: { middlewareMode: true, watch: null, hmr: false },
+});
+try {
+  const { renderHome } = await vite.ssrLoadModule("/scripts/render-home.tsx");
+  const homeHtml = await renderHome(safeSnapshot);
+  const homeScript = '<script>if(!/^\\/(home\\/?)?$/.test(location.pathname.toLowerCase())){const root=document.getElementById("root");root.replaceChildren();root.removeAttribute("data-prerendered")}</script>';
+  const html = template
+    .replace('</head>', () => `  <script type="application/json" id="home-content-snapshot">${safeSnapshot}</script>\n  </head>`)
+    .replace('<div id="root"></div>', () => `<div id="root" data-prerendered>${homeHtml}</div>${homeScript}`);
+  fs.writeFileSync(templatePath, html);
+} finally {
+  await vite.close();
 }
 
 console.log("SEO prerender complete.");

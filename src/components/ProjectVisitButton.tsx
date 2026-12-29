@@ -1,6 +1,7 @@
 import { ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { getProjectWebsite } from '@/lib/project-urls';
 
 type ProjectVisitButtonProps = {
   url?: string;
@@ -9,7 +10,8 @@ type ProjectVisitButtonProps = {
 };
 
 const ProjectVisitButton = ({ url, className, fullWidth = false }: ProjectVisitButtonProps) => {
-  if (!url?.trim()) return null;
+  const website = getProjectWebsite(url);
+  if (!website) return null;
 
   return (
     <Button
@@ -23,7 +25,7 @@ const ProjectVisitButton = ({ url, className, fullWidth = false }: ProjectVisitB
       )}
       onClick={(e) => e.stopPropagation()}
     >
-      <a href={url} target="_blank" rel="noopener noreferrer">
+      <a href={website.href} target="_blank" rel="noopener noreferrer">
         Visit Site
         <ExternalLink className="ml-2 h-4 w-4" />
       </a>
