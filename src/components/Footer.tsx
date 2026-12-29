@@ -53,9 +53,9 @@ const Footer = () => {
           <div>
             <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-foreground">Contact</h2>
             <div className="mt-5 space-y-4 text-muted-foreground">
-              <a href="mailto:atech@atechleb.com" className="flex items-start gap-3 transition-colors hover:text-foreground">
+              <a href="mailto:support@atechleb.com" className="flex items-start gap-3 transition-colors hover:text-foreground">
                 <Mail className="mt-1 h-4 w-4 shrink-0 text-primary" />
-                <span>atech@atechleb.com</span>
+                <span>support@atechleb.com</span>
               </a>
               <a href="tel:+96176349746" className="flex items-start gap-3 transition-colors hover:text-foreground">
                 <Phone className="mt-1 h-4 w-4 shrink-0 text-primary" />

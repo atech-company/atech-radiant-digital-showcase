@@ -161,7 +161,7 @@ const FAQs = () => {
                   Contact Us
                 </a>
                 <a
-                  href="mailto:atech@atechleb.com"
+                  href="mailto:support@atechleb.com"
                   className="inline-flex items-center justify-center px-8 py-3 rounded-xl border border-border bg-card/50 backdrop-blur-sm hover:bg-card smooth-transition"
                 >
                   Send Email

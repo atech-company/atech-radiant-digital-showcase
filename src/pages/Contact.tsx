@@ -95,9 +95,9 @@ const Contact = () => {
     {
       icon: Mail,
       title: "Email Us",
-      value: "atech@atechleb.com",
+      value: "support@atechleb.com",
       description: "Send us an email anytime",
-      action: "mailto:atech@atechleb.com"
+      action: "mailto:support@atechleb.com"
     },
     {
       icon: Phone,

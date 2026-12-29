@@ -1,7 +1,7 @@
 export const SITE_URL = "https://atechleb.com";
 export const SITE_NAME = "A TECH";
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/logo.png`;
-export const COMPANY_EMAIL = "atech@atechleb.com";
+export const COMPANY_EMAIL = "support@atechleb.com";
 export const COMPANY_PHONE = "+96176349746";
 
 export type SeoMeta = {
@@ -45,13 +45,13 @@ export const PAGE_SEO: Record<string, SeoMeta> = {
     path: "/about",
   },
   services: {
-    title: "Technology Services",
+    title: "Web Development, AI & IT Services in Lebanon",
     description:
       "Explore A TECH services: web development, AI solutions, custom software, ERP, POS, mobile apps, SaaS, UI/UX, API integration, and IT consulting.",
     path: "/services",
   },
   software: {
-    title: "Custom Software Development",
+    title: "Custom Software, ERP & POS Development in Lebanon",
     description:
       "Custom software, business platforms, ERP and POS systems, mobile apps, dashboards, APIs, and workflow automation designed by A TECH.",
     path: "/software",
@@ -63,7 +63,7 @@ export const PAGE_SEO: Record<string, SeoMeta> = {
     path: "/industries",
   },
   projects: {
-    title: "Our Projects",
+    title: "Web Design & Software Development Portfolio",
     description:
       "Explore A TECH projects: web applications, mobile apps, ERP systems, and custom software built for growing businesses.",
     path: "/projects",
@@ -74,7 +74,7 @@ export const PAGE_SEO: Record<string, SeoMeta> = {
     path: "/login",
   },
   contact: {
-    title: "Contact A TECH",
+    title: "Contact Our Software Development Team in Lebanon",
     description:
       "Contact A TECH for software development, website design, AI automation, and enterprise technology consulting.",
     path: "/contact",
