@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { MonitorUp } from 'lucide-react';
-import { getProjectWebsite, supportsLivePreview } from '@/lib/project-urls';
+import { getProjectWebsite } from '@/lib/project-urls';
 import { cn } from '@/lib/utils';
 
 type LiveProjectThumbnailProps = {
@@ -63,7 +63,7 @@ const LivePreview = ({ src, title, loaded, onLoad }: { src: string; title: strin
 
 const LiveProjectThumbnail = ({ title, websiteUrl, cover, className }: LiveProjectThumbnailProps) => {
   const website = getProjectWebsite(websiteUrl);
-  const previewUrl = website && supportsLivePreview(website) ? website.href : undefined;
+  const previewUrl = website?.href;
   const [liveUrl, setLiveUrl] = useState<string>();
   const isLive = Boolean(previewUrl && liveUrl === previewUrl);
   const hostname = website?.hostname.replace(/^www\./, '');
