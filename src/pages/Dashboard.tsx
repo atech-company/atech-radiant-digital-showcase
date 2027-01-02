@@ -7,11 +7,12 @@ import { useFavorites, useMyTestimonials, useProjectsList } from '@/hooks/use-co
 import { Card } from '@/components/ui/card';
 
 const Dashboard = () => {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const { data: projectsData } = useProjectsList();
   const { data: myTestimonials } = useMyTestimonials(Boolean(user));
   const { data: favoriteSlugs = [] } = useFavorites(Boolean(user));
 
+  if (isLoading) return <div role="status" className="flex min-h-screen items-center justify-center">Loading your account…</div>;
   if (!user) return <Navigate to="/login" replace />;
 
   const favoriteProjects = (projectsData?.projects ?? []).filter((p) => favoriteSlugs.includes(p.slug));

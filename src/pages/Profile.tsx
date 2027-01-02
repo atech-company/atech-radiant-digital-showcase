@@ -9,11 +9,12 @@ import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 
 const Profile = () => {
-  const { user, updateProfile } = useAuth();
+  const { user, isLoading, updateProfile } = useAuth();
   const [name, setName] = useState(user?.name ?? '');
   const [avatar, setAvatar] = useState(user?.avatar ?? '');
   const [saved, setSaved] = useState(false);
 
+  if (isLoading) return <div role="status" className="flex min-h-screen items-center justify-center">Loading your account…</div>;
   if (!user) return <Navigate to="/login" replace />;
 
   const onSubmit = async (e: React.FormEvent) => {
